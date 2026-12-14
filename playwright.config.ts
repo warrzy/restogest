@@ -1,0 +1,38 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * Tests navigateur de bout en bout.
+ *
+ * - E2E_BASE_URL : URL d'une application déjà démarrée (défaut http://127.0.0.1:8000).
+ *   Si aucune application ne répond, Playwright démarre `php artisan serve`.
+ * - PLAYWRIGHT_CHROMIUM_EXECUTABLE : chemin d'un Chrome/Chromium local lorsque
+ *   le navigateur Playwright ne peut pas être téléchargé (voir docs/TESTING.md).
+ */
+const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:8000';
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined;
+const launchOptions = executablePath ? { executablePath } : {};
+
+export default defineConfig({
+    testDir: './tests/e2e',
+    fullyParallel: true,
+    forbidOnly: !!process.env.CI,
+    retries: process.env.CI ? 1 : 0,
+    reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
+    use: {
+        baseURL,
+        locale: 'fr-FR',
+        trace: 'retain-on-failure',
+        screenshot: 'only-on-failure',
+    },
+    projects: [
+        { name: 'desktop', use: { ...devices['Desktop Chrome'], launchOptions } },
+        { name: 'tablet', use: { ...devices['Galaxy Tab S9'], launchOptions } },
+        { name: 'mobile', use: { ...devices['Pixel 7'], launchOptions } },
+    ],
+    webServer: {
+        command: 'php artisan serve --host=127.0.0.1 --port=8000',
+        url: `${baseURL}/up`,
+        reuseExistingServer: true,
+        timeout: 60_000,
+    },
+});

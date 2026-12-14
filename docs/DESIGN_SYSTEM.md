@@ -1,0 +1,63 @@
+# Système de design RestoGest
+
+Source unique : `resources/css/app.css` (variables CSS exposées à Tailwind 4
+via `@theme inline`). Ne jamais coder une couleur en dur dans un composant.
+
+## Couleurs
+
+| Jeton | Valeur | Usage | Contraste vérifié (WCAG) |
+| --- | --- | --- | --- |
+| `brand` / `primary` | `#065F46` vert émeraude foncé | Actions principales, marque | 7,68:1 avec blanc |
+| `brand-strong` | `#064E3B` | Survol, texte sur fond clair | — |
+| `brand-soft` / `accent` | `#ECFDF5` | Fond d'élément actif, pastilles | brand dessus : 7,29:1 |
+| `brand-accent` | `#C2410C` orange chaleureux | Mise en avant secondaire (bouton `accent`) | 5,18:1 avec blanc |
+| `brand-accent-soft` | `#FFF7ED` | Fond de badge orange | orange dessus : 4,88:1 |
+| `background` | `#F5F6F7` gris très clair | Fond d'application | texte : 16,39:1 |
+| `card` | `#FFFFFF` | Cartes blanches | — |
+| `foreground` | `#111827` | Texte principal | 17,74:1 sur blanc |
+| `muted-foreground` | `#4B5563` | Texte secondaire | 7,56:1 sur blanc |
+| `sidebar-muted` | `#6B7280` | Libellés de section, entrées désactivées | 4,83:1 sur blanc |
+| `success` | `#047857` | État positif | 5,48:1 avec blanc |
+| `destructive` | `#B91C1C` | Erreurs, suppressions | 6,47:1 avec blanc |
+
+Contrastes calculés avec la formule WCAG 2.x (seuil AA texte normal : 4,5:1).
+L'orange vif `#F97316` est exclu pour du texte (contraste insuffisant).
+
+## Typographie
+
+Inter Variable (auto-hébergée via `@fontsource-variable/inter`, aucune requête
+externe). Titres `font-semibold`/`font-bold`, corps 16px (`text-base`) sur
+mobile, interligne confortable.
+
+## Dimensions
+
+| Jeton | Valeur | Classe Tailwind |
+| --- | --- | --- |
+| `--layout-sidebar-width` | 16rem | `w-sidebar`, `lg:pl-sidebar` |
+| `--layout-topbar-height` | 4rem | `h-topbar` |
+| `--layout-touch-target` | 2.75rem (44px) | `min-h-touch` |
+| `--radius` | 0.625rem | `rounded-lg` (+ dérivés) |
+
+## Composants
+
+- shadcn-vue (style new-york, Reka UI) dans `resources/js/components/ui` :
+  `button`, `card`, `badge`, `sheet`, `separator`. Ajouter les suivants avec
+  `npx shadcn-vue@latest add <composant>` (configuration : `components.json`).
+- Boutons tactiles : tailles `default` 40px, `lg` 44px, `xl` 56px (caisse).
+  Variante `accent` (orange) pour les actions secondaires mises en avant.
+- `AppLogo` : pictogramme + nom ; `SidebarNav` : navigation à sections.
+
+## Mise en page
+
+- `AppLayout` : navigation latérale fixe ≥ 1024px ; en dessous, menu en tiroir
+  (`Sheet`) ouvert par le bouton de la barre supérieure. Lien d'évitement
+  « Aller au contenu ».
+- Points de rupture Tailwind par défaut (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
+- Modules non livrés : visibles mais désactivés avec le badge « Bientôt ».
+
+## Principes
+
+Sobriété (pas de dégradés ni d'animations décoratives ; `prefers-reduced-motion`
+respecté), focus visible, cibles tactiles ≥ 40px, interface en français.
+La future interface de caisse privilégiera : grandes tuiles, saisie minimale,
+actions principales en bas d'écran sur tablette, retour visuel immédiat.

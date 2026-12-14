@@ -1,0 +1,69 @@
+# Environnement de développement RestoGest.
+#   make up            → PostgreSQL + Redis uniquement (application lancée en local)
+#   docker compose up  → pile complète (app + vite + postgres + redis)
+# Identifiants de développement uniquement : ne jamais les réutiliser en production.
+
+services:
+  app:
+    build:
+      context: docker/php
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    profiles: [app]
+
+  vite:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    command: npm run dev -- --host 0.0.0.0
+    volumes:
+      - .:/app
+    ports:
+      - "${VITE_PORT:-5173}:5173"
+    profiles: [app]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: restogest
+      POSTGRES_USER: restogest
+      POSTGRES_PASSWORD: restogest
+    ports:
+      - "${FORWARD_DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init-test-db.sql:/docker-entrypoint-initdb.d/10-init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restogest -d restogest"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${FORWARD_REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
+  redis-data:

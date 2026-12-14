@@ -16,13 +16,15 @@ Les tests Feature utilisent `restogest_test` (PostgreSQL réel, `RefreshDatabase
 et les bases Redis 14/15. `tests/TestCase.php` interrompt les tests si la base
 ne se termine pas par `_test`.
 
-## Commandes
+## Boucles de vérification
 
-- `make verify-fast` : Pint (fichiers modifiés), ESLint (cache), vue-tsc,
-  PHPStan, Pest en parallèle, Vitest. À lancer après chaque modification cohérente.
-- `make verify` : validation Composer, lint complet, types, PHPStan, Pest,
-  Vitest, migrations (fresh → reset → migrate sur la base de test), build de
-  production, Playwright, audits Composer et npm (production).
+| Boucle | Commande | Contenu |
+| --- | --- | --- |
+| Rapide (après chaque modification) | `make verify-fast` | Fichiers modifiés vs `HEAD` (`BASE=` pour changer) : syntaxe PHP, Pint et ESLint/Prettier sur ces fichiers, PHPStan (cache), vue-tsc, tests Pest liés, `vitest --changed` |
+| Intermédiaire (après une fonctionnalité) | `make verify-backend`, `make verify-frontend`, `make verify-e2e` | Module complet côté serveur, client, navigateur |
+| Statique | `make quality` | Pint, ESLint, Prettier, vue-tsc, PHPStan |
+| Complète, arrêt au premier échec | `make verify` | Backend et frontend en parallèle, puis E2E et audits |
+| Complète, rapport consolidé | `make report` | Toutes les vérifications ; « non exécutée » si prérequis absent ; `storage/reports/latest.md` |
 - Ciblé : `vendor/bin/pest --filter=sante`, `npx vitest run resources/js/__tests__/navigation.test.ts`,
   `npx playwright test --project=mobile`.
 
@@ -31,13 +33,17 @@ ne se termine pas par `_test`.
 - La configuration démarre `php artisan serve` si aucune application ne répond
   sur `E2E_BASE_URL` (défaut `http://127.0.0.1:8000`). Lancer `npm run build`
   avant (fait par `make test-e2e`).
-- Navigateur : `npx playwright install chromium`. Si le téléchargement est
-  impossible, utiliser un Chrome local :
-  `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/google-chrome make test-e2e`.
+- Navigateur : sélection automatique par `scripts/browser.mjs`
+  (`PLAYWRIGHT_CHROMIUM_EXECUTABLE` → navigateur Playwright → Chrome système).
+  `make browser` effectue un vrai lancement et affiche le navigateur attendu,
+  sa présence et celui retenu.
 - Chaque test vérifie l'absence d'erreurs console et de réponses HTTP ≥ 400.
 
 ## Intégration continue
 
-`.github/workflows/ci.yml` : quatre jobs (qualité PHP, frontend, tests backend
-avec services PostgreSQL/Redis, Playwright), caches Composer/npm/PHPStan,
-rapport Playwright publié en artefact en cas d'échec.
+`.github/workflows/ci.yml` : job `composer` (génère `composer.lock` s'il manque,
+artefact `composer-lock`), puis en parallèle qualité PHP (Pint, Larastan,
+audit), frontend (ESLint, Prettier, vue-tsc, Vitest, build, audit), backend
+(migrations fresh/reset/migrate, Pest sur PostgreSQL + Redis), Playwright.
+Caches Composer/npm/PHPStan ; logs et rapports Playwright en artefacts en cas
+d'échec. Permissions `contents: read`.

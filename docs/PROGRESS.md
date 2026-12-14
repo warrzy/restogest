@@ -2,7 +2,8 @@
 
 ## Phase actuelle
 
-**Phase 0 — Socle technique : NON VALIDÉE (bloquée par l'accès à Packagist, KI-001).**
+**Phase 0 — Socle technique : NON VALIDÉE (bloquée par l'accès à Packagist, KI-001, et le push GitHub, KI-005).**
+État de reprise détaillé : `docs/SESSION_STATE.md`.
 Dernière mise à jour : 2026-12-14.
 
 ## Terminé
@@ -25,6 +26,10 @@ Dernière mise à jour : 2026-12-14.
 - Docker Compose (PostgreSQL 16, Redis 7, app PHP 8.3, Vite), CI GitHub Actions
   (4 jobs parallèles/chaînés), documentation complète, `CLAUDE.md`.
 - Bases locales `restogest` et `restogest_test` créées (rôle `restogest`).
+- Lot 2 : diagnostic d'environnement, détection réelle du navigateur,
+  boucles `verify-fast`/`verify-backend`/`verify-frontend`/`verify-e2e`/
+  `quality`/`report`, CI avec génération de `composer.lock`, règles de commits,
+  spécification phase 1 et modèle multi-tenant documenté.
 
 ## En cours
 
@@ -52,7 +57,10 @@ Dernière mise à jour : 2026-12-14.
 | `scripts/db-setup.sh` (2 exécutions, idempotence) | ✔ |
 | `docker compose config` | ✔ syntaxe valide |
 | YAML CI | ✔ analysé |
-| Pest, PHPStan, Pint, migrations, Playwright, démarrage Laravel | **non vérifiés** (pas de `vendor/`) |
+| `make verify-fast`, `make verify-frontend`, `make up LOCAL=1`, `make browser` | ✔ |
+| `make report` | 7 réussies, 0 échec, 7 non exécutées |
+| Pest, PHPStan, Pint, migrations, Playwright E2E, démarrage Laravel | **non vérifiés** (pas de `vendor/`) |
+| CI GitHub Actions | **non exécutée** (push non effectué) |
 | Conteneurs Docker | **non vérifiés** (Docker Hub inaccessible, KI-002) |
 
 ## Dernière vérification réussie

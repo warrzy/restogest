@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,11 +15,15 @@ concurrency:
 
 env:
   PHP_VERSION: "8.3"
+  PHP_EXTENSIONS: pdo_pgsql, pgsql, redis, intl, bcmath, zip
   NODE_VERSION: "22"
 
 jobs:
-  php-quality:
-    name: PHP — style et analyse statique
+  # Résout les dépendances PHP. Tant que composer.lock n'est pas versionné,
+  # il est généré ici et publié en artefact « composer-lock » (à récupérer et
+  # committer). Ensuite, ce job se contente de valider le lockfile existant.
+  composer:
+    name: Dépendances PHP (composer.lock)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,28 +32,57 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
           tools: composer:v2
           coverage: none
-      - name: Cache Composer
-        uses: actions/cache@v4
+      - run: composer validate --strict --no-check-publish --no-check-lock
+      - name: Générer composer.lock (initialisation)
+        if: hashFiles('composer.lock') == ''
+        run: |
+          echo "::warning::composer.lock absent : résolution initiale des dépendances."
+          composer update --no-interaction --no-install --no-progress
+      - name: Vérifier la cohérence du lockfile
+        run: composer validate --strict --no-check-publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: composer-lock
+          path: composer.lock
+          retention-days: 30
+
+  php-quality:
+    name: PHP — Pint, Larastan, audit
+    runs-on: ubuntu-latest
+    needs: composer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: composer-lock
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+      - uses: actions/cache@v4
         with:
           path: ~/.cache/composer/files
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
           restore-keys: composer-${{ runner.os }}-
-      - run: composer validate --strict --no-check-publish
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: vendor/bin/pint --test
-      - name: Cache PHPStan
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: storage/framework/cache/phpstan
           key: phpstan-${{ github.sha }}
           restore-keys: phpstan-
-      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress --error-format=github
       - run: composer audit --no-interaction
 
   frontend:
-    name: Frontend — lint, types, tests, build
+    name: Frontend — ESLint, Prettier, TypeScript, Vitest, build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,8 +101,9 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
 
   backend-tests:
-    name: Backend — tests Pest (PostgreSQL + Redis)
+    name: Backend — migrations et Pest (PostgreSQL + Redis)
     runs-on: ubuntu-latest
+    needs: composer
     services:
       postgres:
         image: postgres:16-alpine
@@ -88,30 +123,39 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: composer-lock
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ env.PHP_VERSION }}
-          extensions: pdo_pgsql, pgsql, redis, intl, bcmath
+          extensions: ${{ env.PHP_EXTENSIONS }}
           tools: composer:v2
           coverage: none
-      - name: Cache Composer
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: ~/.cache/composer/files
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
           restore-keys: composer-${{ runner.os }}-
       - run: composer install --no-interaction --prefer-dist --no-progress
-      - name: Préparer l'environnement
+      - name: Environnement de test isolé
         run: |
           cp .env.example .env
-          php artisan key:generate
-      - run: vendor/bin/pest --parallel
-      - run: ./scripts/check-migrations.sh
+          php artisan key:generate --no-interaction
+      - name: Migrations (fresh → reset → migrate sur restogest_test)
+        run: ./scripts/check-migrations.sh
+      - run: vendor/bin/pest --parallel --colors=always
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: backend-logs
+          path: storage/logs/
+          retention-days: 7
 
   e2e:
     name: Tests navigateur (Playwright)
     runs-on: ubuntu-latest
-    needs: [frontend]
+    needs: [composer, frontend]
     services:
       postgres:
         image: postgres:16-alpine
@@ -133,18 +177,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: composer-lock
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ env.PHP_VERSION }}
-          extensions: pdo_pgsql, pgsql, redis, intl, bcmath
+          extensions: ${{ env.PHP_EXTENSIONS }}
           tools: composer:v2
           coverage: none
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - name: Cache Composer
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: ~/.cache/composer/files
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
@@ -154,10 +200,11 @@ jobs:
       - name: Préparer l'application
         run: |
           cp .env.example .env
-          php artisan key:generate
-          php artisan migrate --force
+          php artisan key:generate --no-interaction
+          php artisan migrate --force --no-interaction
           npm run build
       - run: npx playwright install --with-deps chromium
+      - run: node scripts/browser.mjs
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -166,4 +213,5 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            storage/logs/
           retention-days: 7

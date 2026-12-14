@@ -34,3 +34,4 @@ Thumbs.db
 /coverage
 .env.*
 !.env.example
+/storage/reports

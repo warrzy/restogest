@@ -12,8 +12,8 @@
         "typecheck": "vue-tsc --noEmit",
         "lint": "eslint . --max-warnings=0",
         "lint:fix": "eslint . --fix",
-        "format": "prettier --write resources/ tests/e2e/ *.ts *.js",
-        "format:check": "prettier --check resources/ tests/e2e/ *.ts *.js",
+        "format": "prettier --write resources/ tests/e2e/ scripts/ *.ts *.js",
+        "format:check": "prettier --check resources/ tests/e2e/ scripts/ *.ts *.js",
         "test": "vitest run",
         "test:watch": "vitest",
         "test:e2e": "playwright test"

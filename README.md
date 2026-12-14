@@ -35,14 +35,18 @@ Pile entièrement conteneurisée : `docker compose --profile app up -d`, puis
 
 ```bash
 make verify-fast   # vérifications rapides
-make verify        # validation complète d'un lot (lint, types, analyse, tests, migrations, build, E2E, audits)
+make verify        # validation complète d'un lot, arrêt au premier échec
+make report        # toutes les vérifications + rapport consolidé (storage/reports/latest.md)
 make help          # toutes les commandes
 ```
 
 ## Documentation
 
 - [CLAUDE.md](CLAUDE.md) — règles permanentes de développement
+- [docs/SESSION_STATE.md](docs/SESSION_STATE.md) — état de reprise de session
 - [docs/PROGRESS.md](docs/PROGRESS.md) — état d'avancement
+- [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) — diagnostic de l'environnement
+- [docs/PHASE1_SPEC.md](docs/PHASE1_SPEC.md) — spécification de la phase 1
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP.md),
   [docs/DECISIONS.md](docs/DECISIONS.md), [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md),
   [docs/TESTING.md](docs/TESTING.md), [docs/DATABASE.md](docs/DATABASE.md),

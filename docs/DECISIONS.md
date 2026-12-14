@@ -40,3 +40,23 @@ en développement ; tableaux en mémoire / `sync` en test, sauf tests Redis expl
 ## ADR-008 — Point de santé `/health` (2026-12-14)
 **Décision** : JSON minimal (`ok`/`down` par service, 200/503), détails
 d'erreur uniquement dans les logs serveur. `/up` (Laravel) reste disponible.
+
+## ADR-009 — Deux types de commits et sauvegarde (2026-12-14)
+**Décision** : commits intermédiaires `[WIP]` autorisés quand des
+vérifications sont impossibles (vérifications restantes documentées), commits
+de validation uniquement phase validée (voir CLAUDE.md §9).
+
+## ADR-010 — Sélection automatique du navigateur Playwright (2026-12-14)
+**Décision** : `scripts/browser.mjs` choisit `PLAYWRIGHT_CHROMIUM_EXECUTABLE`,
+sinon le navigateur Playwright s'il est présent, sinon Chrome système, et
+vérifie par un lancement réel. Utilisé par `playwright.config.ts` et `make doctor`.
+
+## ADR-011 — CI comme environnement de validation complémentaire (2026-12-14)
+**Décision** : un job `composer` génère `composer.lock` s'il manque (artefact
+`composer-lock` réutilisé par les jobs PHP et à committer), sinon le valide.
+Permissions `contents: read` uniquement, aucun secret.
+
+## ADR-012 — PHPStan hors fichiers de tests Pest (2026-12-14)
+PHPStan ne résout pas le `$this` lié par Pest dans les closures.
+**Décision** : analyser `app`, `config`, `database`, `routes`, `bootstrap/app.php`
+et `tests/TestCase.php` ; les tests sont couverts par leur exécution.

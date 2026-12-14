@@ -9,5 +9,8 @@ parameters:
         - config
         - database
         - routes
-        - tests
+        - tests/TestCase.php
     tmpDir: storage/framework/cache/phpstan
+
+# Les fichiers de tests Pest (closures liées à TestCase) ne sont pas analysés :
+# PHPStan ne connaît pas le $this injecté par Pest. TestCase.php reste analysé.

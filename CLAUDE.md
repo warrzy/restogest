@@ -6,7 +6,9 @@ partagé multi-tenant, Redis. Interface et documentation en français.
 
 ## 1. Démarrage de chaque session (obligatoire)
 
-1. Lire ce fichier, puis `docs/PROGRESS.md` (phase, tâches, blocages, prochaine action).
+1. Lire ce fichier, puis **`docs/SESSION_STATE.md`** (état de reprise : dernier
+   commit, tâches, erreurs et solutions déjà essayées, prochaine commande),
+   puis `docs/PROGRESS.md` (phase, tâches, blocages, prochaine action).
 2. Consulter selon le besoin : `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`,
    `docs/KNOWN_ISSUES.md`, `docs/BUSINESS_RULES.md`, `docs/TESTING.md`.
 3. `git status`, `git log --oneline -15` : identifier le travail existant.
@@ -30,9 +32,10 @@ partagé multi-tenant, Redis. Interface et documentation en français.
   d'acceptation, risques de régression, découpage en petites tâches.
 - **B. Implémentation** : tests pertinents d'abord ou en même temps ;
   conventions existantes ; périmètre minimal.
-- **C. Vérification rapide** après chaque modification cohérente :
-  tests ciblés (`vendor/bin/pest --filter=…`, `npx vitest run <fichier>`),
-  `make typecheck`, `make analyse`, formatage des fichiers modifiés. Ou `make verify-fast`.
+- **C. Boucle rapide** après chaque modification cohérente : `make verify-fast`
+  (détecte les fichiers modifiés, exécute syntaxe, style, types et uniquement
+  les tests liés). Tests ciblés manuels : `vendor/bin/pest --filter=…`,
+  `npx vitest run <fichier>`.
 - **D. Autocorrection** si échec : lire toute l'erreur et les logs
   (`storage/logs/laravel.log`), trouver la cause racine, corriger, relancer le
   test puis les tests associés.
@@ -43,18 +46,23 @@ partagé multi-tenant, Redis. Interface et documentation en français.
   - Interdits : répéter une commande sans information nouvelle, masquer une
     erreur, supprimer/affaiblir un test pour le faire passer, désactiver une
     vérification pour contourner une erreur.
+- **Boucle intermédiaire** après une fonctionnalité : `make verify-backend`
+  et/ou `make verify-frontend`, puis `make verify-e2e` si elle a une interface.
 - **E. Vérification fonctionnelle** (fonctionnalités avec interface) :
   application démarrée, Playwright (interactions, réseau, console, persistance,
   rechargement, états de chargement/vides/erreur, tailles desktop/tablette/mobile).
-- **F. Vérification globale** avant chaque lot : `make verify`
-  (lint, types, PHPStan, Pest, Vitest, migrations, build, Playwright, audits)
-  puis revue de `git status` / `git diff`. Tout échec → retour à D.
+- **F. Boucle complète** avant chaque lot : `make verify` (arrêt au premier
+  échec, backend et frontend en parallèle) ou `make report` (toutes les
+  vérifications + rapport consolidé `storage/reports/latest.md`), puis revue
+  de `git status` / `git diff`. Tout échec → retour à D. Une vérification
+  impossible est « non exécutée », jamais « réussie ».
 
 ## 4. Commandes
 
 `make help` liste tout. Essentielles : `make setup`, `make up` (`LOCAL=1` sans
-Docker), `make dev`, `make test`, `make test-e2e`, `make verify-fast`,
-`make verify`, `make doctor`. `DOCKER=1` exécute dans le conteneur `app`.
+Docker), `make dev`, `make doctor`, `make browser`, `make quality`,
+`make verify-fast`, `make verify-backend`, `make verify-frontend`,
+`make verify-e2e`, `make verify`, `make report`. `DOCKER=1` exécute dans le conteneur `app`.
 Les commandes renvoient un code d'échec en cas d'erreur réelle.
 
 ## 5. Conventions de code
@@ -105,10 +113,31 @@ Les commandes renvoient un code d'échec en cas d'erreur réelle.
   sur une base pouvant contenir des données réelles.
 - Pas de déploiement en production, pas de push forcé.
 
-## 9. Mémoire du projet
+## 9. Commits et sauvegarde
 
-Mettre à jour à chaque lot significatif, sans duplication :
-`docs/PROGRESS.md` (état, tests réellement exécutés, prochaine action),
+Deux types de commits, à distinguer explicitement :
+
+- **Commit intermédiaire (WIP)** — autorisé même si certaines vérifications
+  sont impossibles. Titre suffixé `[WIP]` ; le message liste les vérifications
+  réussies et celles restant à faire (aussi dans `docs/SESSION_STATE.md`).
+  Sert à sauvegarder et reprendre : ne pas attendre la fin d'une phase pour
+  sauvegarder. Les vérifications exécutables doivent tout de même passer.
+- **Commit de validation** — uniquement quand les critères d'acceptation de la
+  phase sont satisfaits, tous les tests obligatoires réussis (`make report`
+  sans échec ni vérification non exécutée) et aucun blocage critique ouvert.
+  Titre sans `[WIP]`, référence de la phase (ex. `feat: phase 0 validée`).
+
+Pousser sur `main` uniquement en avance rapide (jamais de push forcé) et
+vérifier la présence du commit sur GitHub (`git ls-remote origin`). Un commit
+local n'est jamais présenté comme une sauvegarde distante ; si le push est
+impossible, produire une archive (`git archive`) sans secrets ni dépendances.
+CI distante : au plus 5 exécutions par lot, après les vérifications locales
+possibles ; une CI n'est réussie que si son résultat a été consulté.
+
+## 10. Mémoire du projet
+
+Mettre à jour à chaque lot, sans duplication : `docs/SESSION_STATE.md`
+(reprise automatique), `docs/PROGRESS.md` (état, tests réellement exécutés, prochaine action),
 `docs/DECISIONS.md`, `docs/KNOWN_ISSUES.md`, et la doc thématique concernée.
 Toute vérification non exécutée est signalée comme « non vérifiée ».
 Ne jamais inventer un résultat de test.

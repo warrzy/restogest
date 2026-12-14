@@ -1,15 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import { resolveChromiumExecutable } from './scripts/browser.mjs';
+
 /**
  * Tests navigateur de bout en bout.
  *
  * - E2E_BASE_URL : URL d'une application déjà démarrée (défaut http://127.0.0.1:8000).
  *   Si aucune application ne répond, Playwright démarre `php artisan serve`.
- * - PLAYWRIGHT_CHROMIUM_EXECUTABLE : chemin d'un Chrome/Chromium local lorsque
- *   le navigateur Playwright ne peut pas être téléchargé (voir docs/TESTING.md).
+ * - Navigateur : PLAYWRIGHT_CHROMIUM_EXECUTABLE, sinon le navigateur Playwright,
+ *   sinon Chrome/Chromium système (scripts/browser.mjs, vérifié par make doctor).
  */
 const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:8000';
-const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined;
+const executablePath = resolveChromiumExecutable();
 const launchOptions = executablePath ? { executablePath } : {};
 
 export default defineConfig({

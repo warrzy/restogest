@@ -28,6 +28,6 @@ it('affiche le tableau de bord avec l’état des services', function (): void {
         );
 });
 
-it('renvoie une 404 en français pour une page inconnue', function (): void {
+it('renvoie une 404 pour une page inconnue', function (): void {
     $this->get('/page-inexistante')->assertNotFound();
 });

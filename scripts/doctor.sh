@@ -84,15 +84,13 @@ if [ -f vendor/autoload.php ] && [ -f .env ]; then
     fi
 fi
 
-echo "Navigateur (tests E2E)"
-if [ -n "${PLAYWRIGHT_CHROMIUM_EXECUTABLE:-}" ] && [ -x "${PLAYWRIGHT_CHROMIUM_EXECUTABLE}" ]; then
-    ok "Chromium : $PLAYWRIGHT_CHROMIUM_EXECUTABLE"
-elif ls "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" 2>/dev/null | grep -q chromium; then
-    ok "Navigateurs Playwright installés"
-elif command -v google-chrome >/dev/null; then
-    warn "Navigateur Playwright absent ; Chrome système utilisable (PLAYWRIGHT_CHROMIUM_EXECUTABLE=$(command -v google-chrome))"
+echo "Navigateur (tests E2E) — test de lancement réel"
+if [ -d node_modules/@playwright/test ]; then
+    if node scripts/browser.mjs; then :; else
+        printf '  \033[33m!\033[0m Aucun navigateur utilisable : tests E2E impossibles\n'; warnings=$((warnings + 1))
+    fi
 else
-    warn "Aucun navigateur pour Playwright : npx playwright install chromium"
+    warn "@playwright/test non installé"
 fi
 
 echo

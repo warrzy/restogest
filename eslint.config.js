@@ -32,5 +32,10 @@ export default defineConfigWithVueTs(
             'no-console': ['error', { allow: ['warn', 'error'] }],
         },
     },
+    {
+        // Scripts en ligne de commande : la sortie console est leur interface.
+        files: ['scripts/**/*.mjs'],
+        rules: { 'no-console': 'off' },
+    },
     skipFormatting,
 );

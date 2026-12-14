@@ -22,7 +22,8 @@ NPM      := $(RUN) npm
 NPX      := $(RUN) npx
 
 .PHONY: help setup up down dev migrate seed test test-backend test-frontend test-e2e \
-        lint format typecheck analyse build verify verify-fast doctor check-migrations
+        lint format typecheck analyse quality build verify verify-fast verify-backend \
+        verify-frontend verify-e2e report doctor check-migrations browser
 
 help: ## Affiche cette aide
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -89,20 +90,44 @@ build: ## Compilation de production des assets
 check-migrations: ## Vérifie fresh / rollback / migrate sur la base de test
 	./scripts/check-migrations.sh
 
-verify-fast: ## Vérifications rapides (modifications courantes)
-	$(PHP) vendor/bin/pint --test --dirty
-	$(NPX) eslint . --max-warnings=0 --cache --cache-location storage/framework/cache/eslint
-	$(MAKE) --no-print-directory typecheck analyse
-	$(PHP) vendor/bin/pest --parallel --colors=always
-	$(NPM) run test
+quality: lint typecheck analyse ## Contrôles statiques (style, types, analyse PHP)
 
-verify: ## Vérification complète avant validation d'un lot
+browser: ## Détecte et lance réellement le navigateur utilisé par Playwright
+	node scripts/browser.mjs
+
+# --- Boucle rapide : après chaque modification ---------------------------------
+verify-fast: ## Vérifie uniquement ce qui concerne les fichiers modifiés (BASE=HEAD)
+	./scripts/verify-fast.sh
+
+# --- Boucle intermédiaire : après une fonctionnalité ---------------------------
+verify-backend: ## Pint, PHPStan, migrations (base test), Pest
+	$(PHP) vendor/bin/pint --test
+	$(PHP) vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+	./scripts/check-migrations.sh
+	$(PHP) vendor/bin/pest --parallel --colors=always
+
+verify-frontend: ## ESLint, Prettier, vue-tsc, Vitest, build
+	$(NPX) eslint . --max-warnings=0 --cache --cache-location storage/framework/cache/eslint
+	$(NPM) run format:check
+	$(NPM) run typecheck
+	$(NPM) run test
+	$(NPM) run build
+
+verify-e2e: browser ## Build puis tests Playwright (desktop, tablette, mobile)
+	$(NPM) run build
+	$(NPM) run test:e2e
+
+# --- Boucle complète : avant validation d'un lot -------------------------------
+verify: ## Vérification complète, arrêt au premier échec (backend et frontend en parallèle)
 	$(COMPOSER) validate --strict --no-check-publish
-	$(MAKE) --no-print-directory lint typecheck analyse test check-migrations build
+	$(MAKE) --no-print-directory -j2 --output-sync=target verify-backend verify-frontend
 	$(NPM) run test:e2e
 	$(COMPOSER) audit --no-interaction
 	$(NPM) audit --omit=dev --audit-level=high
 	@echo "✔ make verify : toutes les vérifications ont réussi."
+
+report: ## Exécute toutes les vérifications et produit un rapport consolidé (storage/reports)
+	./scripts/report.sh
 
 doctor: ## Diagnostic de l'environnement (outils, versions, services, configuration)
 	./scripts/doctor.sh

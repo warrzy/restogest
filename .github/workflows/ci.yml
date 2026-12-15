@@ -19,9 +19,7 @@ env:
   NODE_VERSION: "22"
 
 jobs:
-  # Résout les dépendances PHP. Tant que composer.lock n'est pas versionné,
-  # il est généré ici et publié en artefact « composer-lock » (à récupérer et
-  # committer). Ensuite, ce job se contente de valider le lockfile existant.
+  # Vérifie que composer.lock est versionné et cohérent avec composer.json.
   composer:
     name: Dépendances PHP (composer.lock)
     runs-on: ubuntu-latest
@@ -35,19 +33,9 @@ jobs:
           extensions: ${{ env.PHP_EXTENSIONS }}
           tools: composer:v2
           coverage: none
-      - run: composer validate --strict --no-check-publish --no-check-lock
-      - name: Générer composer.lock (initialisation)
-        if: hashFiles('composer.lock') == ''
-        run: |
-          echo "::warning::composer.lock absent : résolution initiale des dépendances."
-          composer update --no-interaction --no-install --no-scripts --no-progress
-      - name: Vérifier la cohérence du lockfile
-        run: composer validate --strict --no-check-publish
-      - uses: actions/upload-artifact@v4
-        with:
-          name: composer-lock
-          path: composer.lock
-          retention-days: 30
+      - name: composer.lock versionné
+        run: test -f composer.lock || { echo "::error::composer.lock absent du dépôt."; exit 1; }
+      - run: composer validate --strict --no-check-publish
 
   php-quality:
     name: PHP — Pint, Larastan, audit
@@ -57,9 +45,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: composer-lock
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ env.PHP_VERSION }}
@@ -123,9 +108,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: composer-lock
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ env.PHP_VERSION }}
@@ -177,9 +159,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: composer-lock
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ env.PHP_VERSION }}

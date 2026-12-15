@@ -28,6 +28,11 @@ run() {
     if "$@" >"$log" 2>&1; then
         rows+=("| $name | ✔ réussie | $((SECONDS - start)) s |")
         printf '  ✔ %-28s %ss\n' "$name" "$((SECONDS - start))"
+    elif grep -qiE 'connect_rejected|HTTP 403|Could not resolve host|curl error (6|7|28|56)|network settings|repo\.packagist\.org' "$log"; then
+        # Restriction réseau : la vérification n'a pas pu s'exécuter (jamais comptée comme réussie).
+        rows+=("| $name | ⚠ NON EXÉCUTÉE | restriction réseau — voir \`$log\` |")
+        skipped=$((skipped + 1))
+        printf '  ⚠ %-28s non exécutée (restriction réseau)\n' "$name"
     else
         rows+=("| $name | ✘ ÉCHEC | voir \`$log\` |")
         failed=$((failed + 1))

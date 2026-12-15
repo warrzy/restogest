@@ -61,3 +61,16 @@ Sobriété (pas de dégradés ni d'animations décoratives ; `prefers-reduced-mo
 respecté), focus visible, cibles tactiles ≥ 40px, interface en français.
 La future interface de caisse privilégiera : grandes tuiles, saisie minimale,
 actions principales en bas d'écran sur tablette, retour visuel immédiat.
+
+## Composants de la phase 1
+
+- Mise en page : `AppLayout` (barre latérale rétractable mémorisée, sélecteur
+  d'organisation, fil d'Ariane, sélecteur d'établissement, notifications
+  d'invitations, menu utilisateur, bandeau de vérification d'e-mail, barre de
+  chargement), `AuthLayout` (pages d'authentification et onboarding).
+- Formulaires (`components/form`) : `TextField`, `SelectField`,
+  `CheckboxField`, `PhoneField` (indicatif + numéro), `ImageField` (aperçu).
+- Application (`components/app`) : `ConfirmDialog` (actions sensibles),
+  `FlashMessages`, `PageHeader`, `EmptyState`, `UserAvatar`, `Breadcrumbs`,
+  `AccessFields` (rôle + établissements).
+- Pages d'erreur 403/404/419/429/500/503 en français (voir KI-009).

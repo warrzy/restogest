@@ -31,11 +31,40 @@ Navigateur (Vue 3 + TS, Inertia)  ──HTTP──▶  Laravel (routes web, cont
 | `resources/css/app.css` | Jetons du système de design |
 | `tests/` | Pest (Feature, Unit, Arch) et Playwright (`e2e/`) |
 
-## Domaines fonctionnels
+## Domaines implémentés (phase 1)
+
+| Dossier | Contenu |
+| --- | --- |
+| `app/Domain/Identity` | Énumérations `Permission`/`RoleKey`, modèles `Role`, `Membership`, `Invitation`, règles de délégation `AccessRules`, actions `InviteCollaborator`, `AcceptInvitation`, `SyncAccessControl`, notifications françaises |
+| `app/Domain/Tenancy` | `Organization`, `Establishment`, `OpeningHour`, `ClosureDay`, `TenantContext` (contexte par requête), action `CreateOrganization` |
+| `app/Domain/Onboarding` | Brouillon de parcours (`OnboardingDraft`), règles de validation partagées |
+| `app/Domain/Audit` | Journal `AuditLog` (insertion seule), action `RecordAudit` |
+| `app/Http/Controllers/Auth` | Inscription, connexion, réinitialisation, vérification d'e-mail (Laravel natif) |
+| `app/Http/Controllers/App` | Espace de gestion : contexte, profil, organisation, établissements, collaborateurs, rôles |
+| `app/Support` | Santé, médias privés, boîte aux lettres de développement, données de référence |
+
+Le domaine « Restaurants » de la cartographie est porté par `Tenancy`
+(`Establishment`) : un établissement est l'unité d'isolation secondaire.
+
+### Résolution du contexte tenant
+
+1. `EnsureUserIsActive` (groupe web) : compte désactivé → déconnexion immédiate.
+2. `ResolveTenantContext` (alias `tenant`, priorité **avant** `SubstituteBindings`) :
+   appartenances actives de l'utilisateur (organisations non archivées) →
+   organisation de la session, sinon `users.current_organization_id`, sinon la
+   première ; établissement actif accessible de la session ou du compte, sinon
+   le premier. Aucune appartenance → onboarding.
+3. Liaisons de route `{establishment}`, `{membership}`, `{invitation}`
+   restreintes au contexte (`AppServiceProvider`) : un identifiant étranger
+   donne une 404.
+4. Chaque contrôleur appelle `Gate::authorize('<permission>')` ; les règles de
+   délégation passent par `AccessRules`.
+5. `HandleInertiaRequests` ne partage que l'utilisateur, l'organisation active
+   et ses établissements accessibles.
+
+## Domaines fonctionnels (cartographie)
 
 Chaque domaine deviendra `app/Domain/<Nom>` lorsqu'une phase l'implémente.
-**Aucun n'est implémenté en phase 0** (hors page d'accueil, navigation et
-contrôle de santé).
 
 | Domaine | Responsabilité | Dépend de |
 | --- | --- | --- |

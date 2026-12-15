@@ -82,7 +82,7 @@ class AppServiceProvider extends ServiceProvider
     private function registerRateLimiters(): void
     {
         RateLimiter::for('auth', fn (Request $request) => [
-            Limit::perMinute(10)->by('auth-ip:'.$request->ip()),
+            Limit::perMinute((int) config('restogest.auth_rate_limit'))->by('auth-ip:'.$request->ip()),
         ]);
         RateLimiter::for('mail', fn (Request $request) => [
             Limit::perMinute(3)->by('mail:'.($request->user()?->getAuthIdentifier() ?? $request->ip())),

@@ -28,11 +28,26 @@ ne se termine pas par `_test`.
 - Ciblé : `vendor/bin/pest --filter=sante`, `npx vitest run resources/js/__tests__/navigation.test.ts`,
   `npx playwright test --project=mobile`.
 
+## Parcours navigateur (phase 1)
+
+| Fichier | Parcours |
+| --- | --- |
+| `onboarding.spec.ts` | 01-04 inscription complète, organisation, premier établissement, déconnexion/reconnexion ; 12 reprise d'un onboarding interrompu (+ double clic) |
+| `establishments.spec.ts` | 05-06 second établissement, horaires, recherche, changement d'établissement actif conservé |
+| `collaborators.spec.ts` | 07-10 invitation, acceptation via l'e-mail (boîte de développement), modification du rôle, désactivation et perte d'accès |
+| `security.spec.ts` | 11 refus d'accès à une organisation étrangère, responsable limité, 13 modification du profil, 14 réinitialisation du mot de passe |
+| `responsive.spec.ts` | 15 navigation ordinateur / tablette / mobile, barre latérale rétractable, changement d'organisation |
+| `home.spec.ts` | Accueil, accès protégé, page 404, santé |
+
+Projets : `desktop` (tous), `tablet` et `mobile` (`home` et `responsive`).
+
 ## Playwright
 
-- La configuration démarre `php artisan serve` si aucune application ne répond
-  sur `E2E_BASE_URL` (défaut `http://127.0.0.1:8000`). Lancer `npm run build`
-  avant (fait par `make test-e2e`).
+- La configuration démarre le serveur PHP intégré sur `E2E_BASE_URL` (défaut
+  `http://127.0.0.1:8001`) avec la base `restogest_e2e_test`, la file en mode
+  synchrone et la boîte aux lettres de développement ; `tests/e2e/global-setup.ts`
+  réinitialise cette base et charge `DemoSeeder`. Lancer `npm run build` avant
+  (fait par `make test-e2e`). `E2E_REUSE_SERVER=1` réutilise un serveur déjà démarré.
 - Navigateur : sélection automatique par `scripts/browser.mjs`
   (`PLAYWRIGHT_CHROMIUM_EXECUTABLE` → navigateur Playwright → Chrome système).
   `make browser` effectue un vrai lancement et affiche le navigateur attendu,

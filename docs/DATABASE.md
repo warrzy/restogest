@@ -11,6 +11,7 @@
 | --- | --- | --- |
 | `restogest` | Développement | Non (données de travail) |
 | `restogest_test` | Tests Pest, vérification des migrations | Oui, automatiquement |
+| `restogest_e2e_test` | Tests Playwright (local et CI) | Oui, par `tests/e2e/global-setup.ts` |
 | `restogest_e2e_test` | Tests Playwright en CI | Oui |
 
 Création locale idempotente : `./scripts/db-setup.sh` (appelé par `make up LOCAL=1`).
@@ -20,11 +21,28 @@ base dont le nom ne se termine pas par `_test`.
 
 Redis en test : bases logiques 14 (défaut) et 15 (cache), séparées du développement.
 
-## Schéma actuel (phase 0)
+## Schéma actuel (phase 1)
 
-Migrations du squelette Laravel uniquement : `users`, `password_reset_tokens`,
-`sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`.
-Elles seront revues en phase 1 (Identity/Tenancy).
+Migrations du squelette (`users`, `password_reset_tokens`, `sessions`, `cache`,
+`jobs`…) et de la phase 1 :
+
+| Table | Rôle | Contraintes notables |
+| --- | --- | --- |
+| `users` (+ colonnes) | Comptes : `ulid` public, prénom, nom, téléphone E.164, avatar, `is_platform_admin`, `deactivated_at`, organisation/établissement courants | Unicité `lower(email)` |
+| `organizations` | Tenants | `ulid`, `regulatory jsonb` (identifiants propres au pays), `archived_at` |
+| `establishments` | Établissements + configuration (services, tables, stocks, prix TTC/HT) | Unicité `(organization_id, lower(name))`, `CHECK` type et `price_display`, clé `(organization_id, id)` |
+| `opening_hours`, `closure_days` | Horaires (plusieurs plages, après minuit autorisé) et fermetures | FK composite vers `establishments` |
+| `permissions`, `roles`, `role_permissions` | Matrice RBAC (voir PERMISSIONS.md) | Données de référence par migration |
+| `organization_memberships` | Appartenance utilisateur ↔ organisation, rôle, `all_establishments`, désactivation | Unicité `(organization_id, user_id)` |
+| `establishment_assignments` | Affectations aux établissements | **FK composites** `(organization_id, membership_id)` et `(organization_id, establishment_id)` : impossible d'affecter un établissement d'une autre organisation |
+| `invitations`, `invitation_establishments` | Invitations (jeton haché SHA-256, expiration, acceptation, révocation) | Index unique partiel : une seule invitation en attente par `(organisation, lower(email))` |
+| `onboarding_drafts` | Reprise du parcours d'onboarding | Un seul brouillon ouvert par utilisateur (index partiel) |
+| `audit_logs` | Journal d'audit | Déclencheur PostgreSQL : insertion seule |
+
+Écarts assumés avec la liste initiale : `organization_settings` et
+`establishment_settings` sont des colonnes typées des tables principales
+(paramètres peu nombreux et connus) ; les identifiants réglementaires
+variables par pays sont dans `organizations.regulatory` (jsonb).
 
 ## Conventions (à appliquer dès la phase 1)
 
@@ -39,7 +57,7 @@ Elles seront revues en phase 1 (Identity/Tenancy).
 - Toute migration doit être réversible (`down`) ; vérification :
   `make check-migrations` (fresh → reset → migrate).
 
-## Modèle multi-tenant (proposition pour la phase 1, non implémenté)
+## Modèle multi-tenant (conception initiale, implémenté avec les écarts ci-dessus)
 
 ```
 organizations ──< establishments
@@ -68,3 +86,12 @@ Règles :
   renseignement automatique depuis le contexte serveur), jamais depuis la requête.
 - Défense en profondeur envisagée : Row Level Security PostgreSQL avec
   `SET LOCAL app.organization_id` par transaction (décision en phase 1).
+
+## Données de démonstration
+
+`php artisan db:seed --class=DemoSeeder` (refusé en production) crée
+« Groupe Saveurs » (3 établissements) et « Le Baobab » (2 établissements) et
+8 profils (propriétaires, administrateur, responsable, caissier, comptable,
+cuisinier, utilisateur présent dans les deux organisations). Mots de passe
+aléatoires écrits dans `storage/app/private/demo-credentials.json` (mode 600,
+non versionné). Adresses en `@restogest.test` (domaine réservé).

@@ -31,6 +31,18 @@ make doctor      # diagnostic de l'environnement
 Pile entièrement conteneurisée : `docker compose --profile app up -d`, puis
 `make setup DOCKER=1`.
 
+## Démonstration (développement uniquement)
+
+```bash
+php artisan migrate && php artisan db:seed --class=DemoSeeder
+cat storage/app/private/demo-credentials.json   # e-mails et mots de passe générés
+```
+
+Profils : propriétaire, administrateur, responsable (Ouaga 2000), caissier
+(Koulouba), comptable, cuisinier (Bobo) du « Groupe Saveurs », propriétaire du
+« Baobab », et `multi@restogest.test` présent dans les deux organisations.
+Les e-mails envoyés en développement sont visibles sur `/_dev/mailbox`.
+
 ## Qualité
 
 ```bash
@@ -47,6 +59,7 @@ make help          # toutes les commandes
 - [docs/PROGRESS.md](docs/PROGRESS.md) — état d'avancement
 - [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) — diagnostic de l'environnement
 - [docs/PHASE1_SPEC.md](docs/PHASE1_SPEC.md) — spécification de la phase 1
+- [docs/PERMISSIONS.md](docs/PERMISSIONS.md) — rôles et matrice des permissions
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP.md),
   [docs/DECISIONS.md](docs/DECISIONS.md), [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md),
   [docs/TESTING.md](docs/TESTING.md), [docs/DATABASE.md](docs/DATABASE.md),

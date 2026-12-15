@@ -24,7 +24,7 @@ function switchTo(ulid: string): void {
 <template>
     <DropdownMenuRoot v-if="tenant">
         <DropdownMenuTrigger
-            class="flex h-10 max-w-[14rem] items-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-medium hover:bg-muted disabled:opacity-60 sm:max-w-xs"
+            class="flex h-10 max-w-[9.5rem] items-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-medium hover:bg-muted disabled:opacity-60 sm:max-w-xs"
             data-testid="establishment-switcher"
             :disabled="tenant.establishments.length === 0"
         >

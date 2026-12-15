@@ -14,6 +14,7 @@ DB_USERNAME="${DB_USERNAME:-restogest}"
 DB_PASSWORD="${DB_PASSWORD:-restogest}"
 DB_DATABASE="${DB_DATABASE:-restogest}"
 TEST_DATABASE="${DB_DATABASE}_test"
+E2E_DATABASE="${DB_DATABASE}_e2e_test"
 PG_SUPERUSER="${PG_SUPERUSER:-postgres}"
 
 psql_admin() {
@@ -37,7 +38,7 @@ fi
 # CREATEDB : requis par les tests parallèles (bases « *_test_test_N »).
 psql_admin -c "alter role ${DB_USERNAME} createdb"
 
-for db in "$DB_DATABASE" "$TEST_DATABASE"; do
+for db in "$DB_DATABASE" "$TEST_DATABASE" "$E2E_DATABASE"; do
     if [ "$(psql_admin -c "select 1 from pg_database where datname = '${db}'")" != "1" ]; then
         psql_admin -c "create database ${db} owner ${DB_USERNAME} encoding 'UTF8' template template0"
         echo "Base ${db} créée."

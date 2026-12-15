@@ -39,7 +39,11 @@ final class DevMailboxTransport extends AbstractTransport
         $email = MessageConverter::toEmail($original);
         $recipients = array_map(fn (Address $a): string => strtolower($a->getAddress()), $email->getTo());
 
-        File::ensureDirectoryExists(self::directory());
+        // Tolérant aux envois concurrents (plusieurs processus créant le dossier).
+        $directory = self::directory();
+        if (! is_dir($directory) && ! @mkdir($directory, 0775, true) && ! is_dir($directory)) {
+            throw new RuntimeException("Impossible de créer {$directory}.");
+        }
         $id = now()->format('YmdHisv').'-'.Str::lower(Str::random(6));
 
         File::put(self::directory()."/{$id}.json", (string) json_encode([

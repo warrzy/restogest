@@ -86,3 +86,49 @@ archives (ex. `laravel/pint` apporte un dossier `app/` exclu de ses archives,
 ce qui cassait un test d'architecture). **Décision** : `scripts/seed-composer-cache.sh`
 reconstitue chaque archive par `git archive` (exclusions `export-ignore`
 appliquées) au commit exact du lock, puis `composer install --prefer-dist`.
+
+## ADR-017 — Authentification Laravel native, sans paquet supplémentaire (2026-12-15)
+Laravel Fortify aurait nécessité un nouveau `composer.lock` (Packagist
+inaccessible à l'agent). **Décision** : briques natives du framework (garde de
+session, `Password` broker, `MustVerifyEmail`, `RateLimiter`, URL signées),
+contrôleurs dans `app/Http/Controllers/Auth`. Fonctionnalités équivalentes,
+aucune dépendance ajoutée.
+
+## ADR-018 — RBAC maison, permissions déclarées en code (2026-12-15)
+**Décision** : énumérations `Permission`/`RoleKey` synchronisées en base par
+migration ; un rôle par appartenance ; portée « organisation » ou
+« établissements » ; rangs pour la délégation. Plus simple et plus vérifiable
+qu'un paquet générique (spatie/laravel-permission) pour un contexte
+multi-tenant strict. Rôles personnalisés : évolution future.
+
+## ADR-019 — Identifiants publics ULID (2026-12-15)
+**Décision** : clé primaire `bigint` interne, colonne `ulid` utilisée dans les
+URL (`HasPublicUlid`). L'identifiant ne donne jamais accès : les liaisons de
+route sont restreintes au contexte tenant.
+
+## ADR-020 — Boîte aux lettres de développement (2026-12-15)
+Docker Hub étant inaccessible (Mailpit impossible ici), **décision** : transport
+`devbox` qui enregistre les messages en JSON dans `storage/app/devbox`,
+consultables sur `/_dev/mailbox` (routes enregistrées seulement en `local` et
+`testing`, transport refusé en production). Utilisé par les tests navigateur
+(vérification d'e-mail, invitation, réinitialisation).
+
+## ADR-021 — Fichiers privés servis par routes autorisées (2026-12-15)
+**Décision** : avatars et logos sur le disque `local` (hors `public/`), chemins
+cloisonnés par utilisateur/organisation, servis par des routes vérifiant
+l'appartenance active (404 sinon).
+
+## ADR-022 — Paramètres d'établissement en colonnes typées (2026-12-15)
+**Décision** : services, gestion des tables/stocks, affichage TTC/HT sont des
+colonnes de `establishments` (contraintes `CHECK`), pas une table clé-valeur.
+
+## ADR-023 — Serveur PHP intégré direct pour Playwright (2026-12-15)
+`php artisan serve` lance des processus qui survivent à l'arrêt et bloquaient
+la fin de Playwright. **Décision** : `php -S` avec le routeur de Laravel depuis
+`public/` ; base dédiée `restogest_e2e_test` réinitialisée par
+`tests/e2e/global-setup.ts` (garde-fou `_test`).
+
+## ADR-024 — Limite d'authentification configurable (2026-12-15)
+**Décision** : `RESTOGEST_AUTH_RATE_LIMIT` (10/min/IP par défaut) relevée
+uniquement pour les tests navigateur parallèles ; la limite de 5 tentatives
+par compte reste active partout et est testée par Pest.

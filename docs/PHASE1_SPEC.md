@@ -1,7 +1,8 @@
 # Spécification — Phase 1 : Identity et Tenancy
 
-Statut : **brouillon, non implémenté.** Les points « à valider » attendent une
-décision métier.
+Statut : **implémentée (2026-12-15)** — voir PROGRESS.md. Les rôles retenus
+sont décrits dans PERMISSIONS.md ; un utilisateur peut appartenir à plusieurs
+organisations. Les points « à valider » ci-dessous restent des décisions métier.
 
 ## Objectif
 

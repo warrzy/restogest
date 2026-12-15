@@ -50,3 +50,14 @@ exécution CI résout les dépendances à nouveau (résultats non strictement re
 poussé `composer.lock` sur `automation/composer-lock`, vérifié puis intégré à
 `main` en avance rapide. La branche `automation/composer-lock` est conservée
 (aucune suppression de branche sans accord).
+
+## KI-008 — Interface de plateforme absente (super administrateur)
+`users.is_platform_admin` existe mais aucune interface de plateforme n'est
+livrée en phase 1. La désactivation globale d'un compte se fait aujourd'hui en
+base (`users.deactivated_at`) ; elle est appliquée immédiatement par
+`EnsureUserIsActive` (testé). Une console de plateforme est à prévoir.
+
+## KI-009 — Pages d'erreur hors système de design
+`resources/views/errors/*.blade.php` sont autonomes (sans Vite, pour rester
+affichables même si le build manque) et reprennent en dur les valeurs des
+jetons de couleur.

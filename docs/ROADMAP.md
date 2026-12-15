@@ -2,8 +2,8 @@
 
 | Phase | Contenu | Statut |
 | --- | --- | --- |
-| 0 | Socle technique : Laravel, Vue/Inertia/TS, Tailwind/shadcn-vue, PostgreSQL, Redis, qualité, tests, CI, Docker, design system, accueil et navigation | En cours (voir PROGRESS.md) |
-| 1 | Identity + Tenancy : authentification, organisations, établissements, rôles/permissions, contexte tenant, tests d'isolation, journal d'audit minimal | À faire |
+| 0 | Socle technique : Laravel, Vue/Inertia/TS, Tailwind/shadcn-vue, PostgreSQL, Redis, qualité, tests, CI, Docker, design system, accueil et navigation | Validée (2026-12-15) |
+| 1 | Identity + Tenancy : authentification, organisations, établissements, rôles/permissions, contexte tenant, tests d'isolation, journal d'audit minimal | Livrée (voir PROGRESS.md) |
 | 2 | Restaurants + Catalog : paramètres d'établissement (devise, fuseau, taxes paramétrables), cartes, produits, menu QR public | À faire |
 | 3 | Sales + Payments + CashRegister : caisse tactile, commandes, encaissements multi-moyens et mixtes, idempotence, annulations/remboursements, clôtures | À faire |
 | 4 | Dining + Kitchen : plan de salle, tables, écrans cuisine | À faire |

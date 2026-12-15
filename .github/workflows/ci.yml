@@ -176,11 +176,10 @@ jobs:
           restore-keys: composer-${{ runner.os }}-
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: npm ci
-      - name: Préparer l'application
+      - name: Préparer l'application (la base E2E est réinitialisée par tests/e2e/global-setup.ts)
         run: |
           cp .env.example .env
           php artisan key:generate --no-interaction
-          php artisan migrate --force --no-interaction
           npm run build
       - run: npx playwright install --with-deps chromium
       - run: node scripts/browser.mjs

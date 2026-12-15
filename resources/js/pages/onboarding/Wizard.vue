@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { Check } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 
 import CheckboxField from '@/components/form/CheckboxField.vue';
 import ImageField from '@/components/form/ImageField.vue';
@@ -36,42 +36,60 @@ const steps = [
     { number: 5, label: 'Confirmation' },
 ];
 
-const org = props.data.organization;
-const est = props.data.establishment;
-const conf = props.data.configuration;
+const org = computed(() => props.data.organization);
+const est = computed(() => props.data.establishment);
+const conf = computed(() => props.data.configuration);
 
-const organizationForm = useForm({
-    name: org.name ?? '',
-    legal_name: org.legal_name ?? '',
-    country_code: org.country_code ?? 'BF',
-    city: org.city ?? '',
-    address: org.address ?? '',
-    phone: org.phone ?? '',
-    email: org.email ?? '',
+const organizationDefaults = () => ({
+    name: org.value.name ?? '',
+    legal_name: org.value.legal_name ?? '',
+    country_code: org.value.country_code ?? 'BF',
+    city: org.value.city ?? '',
+    address: org.value.address ?? '',
+    phone: org.value.phone ?? '',
+    email: org.value.email ?? '',
     logo: null as File | null,
 });
+const organizationForm = useForm(organizationDefaults());
 
 const country = (code: string | null | undefined) => props.options.countries.find((c) => c.value === code);
 
-const establishmentForm = useForm({
-    name: est.name ?? '',
-    type: est.type ?? 'restaurant',
-    address: est.address ?? '',
-    city: est.city ?? '',
-    country_code: est.country_code ?? 'BF',
-    currency: est.currency ?? country(est.country_code ?? 'BF')?.currency ?? 'XOF',
-    timezone: est.timezone ?? country(est.country_code ?? 'BF')?.timezone ?? 'Africa/Ouagadougou',
-    locale: est.locale ?? 'fr',
+const establishmentDefaults = () => ({
+    name: est.value.name ?? '',
+    type: est.value.type ?? 'restaurant',
+    address: est.value.address ?? '',
+    city: est.value.city ?? '',
+    country_code: est.value.country_code ?? 'BF',
+    currency: est.value.currency ?? country(est.value.country_code ?? 'BF')?.currency ?? 'XOF',
+    timezone: est.value.timezone ?? country(est.value.country_code ?? 'BF')?.timezone ?? 'Africa/Ouagadougou',
+    locale: est.value.locale ?? 'fr',
 });
+const establishmentForm = useForm(establishmentDefaults());
 
-const configurationForm = useForm({
-    offers_dine_in: (conf.offers_dine_in as boolean | undefined) ?? true,
-    offers_takeaway: (conf.offers_takeaway as boolean | undefined) ?? false,
-    offers_delivery: (conf.offers_delivery as boolean | undefined) ?? false,
-    uses_table_management: (conf.uses_table_management as boolean | undefined) ?? false,
-    uses_inventory: (conf.uses_inventory as boolean | undefined) ?? false,
-    price_display: (conf.price_display as string | undefined) ?? 'ttc',
+const configurationDefaults = () => ({
+    offers_dine_in: (conf.value.offers_dine_in as boolean | undefined) ?? true,
+    offers_takeaway: (conf.value.offers_takeaway as boolean | undefined) ?? false,
+    offers_delivery: (conf.value.offers_delivery as boolean | undefined) ?? false,
+    uses_table_management: (conf.value.uses_table_management as boolean | undefined) ?? false,
+    uses_inventory: (conf.value.uses_inventory as boolean | undefined) ?? false,
+    price_display: (conf.value.price_display as string | undefined) ?? 'ttc',
 });
+const configurationForm = useForm(configurationDefaults());
+
+// L'assistant est un seul composant réutilisé d'une étape à l'autre : à chaque
+// changement d'étape, les formulaires reprennent les données enregistrées
+// (dont le pré-remplissage de l'établissement depuis l'organisation).
+watch(
+    () => props.step,
+    () => {
+        organizationForm.defaults(organizationDefaults()).reset();
+        establishmentForm.defaults(establishmentDefaults()).reset();
+        configurationForm.defaults(configurationDefaults()).reset();
+        organizationForm.clearErrors();
+        establishmentForm.clearErrors();
+        configurationForm.clearErrors();
+    },
+);
 
 const completeForm = useForm({ submission_id: props.submissionId });
 
@@ -84,7 +102,7 @@ function onCountryChange(): void {
 }
 
 const typeLabel = computed(
-    () => props.options.establishmentTypes?.find((t) => t.value === est.type)?.label ?? est.type ?? '',
+    () => props.options.establishmentTypes?.find((t) => t.value === est.value.type)?.label ?? est.value.type ?? '',
 );
 const yes = (v: unknown) => (v ? 'Oui' : 'Non');
 </script>

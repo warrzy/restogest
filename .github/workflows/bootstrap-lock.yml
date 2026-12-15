@@ -1,0 +1,93 @@
+# Workflow TEMPORAIRE : versionne composer.lock sur la branche dédiée
+# automation/composer-lock. À supprimer dès que composer.lock est sur main.
+name: Bootstrap composer.lock
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Exécution CI dont l'artefact composer-lock doit être réutilisé"
+        required: false
+        default: "49507064613"
+
+permissions: {}
+
+concurrency:
+  group: bootstrap-lock
+  cancel-in-progress: false
+
+jobs:
+  lock:
+    name: Versionner composer.lock (branche automation/composer-lock)
+    # Branche de confiance uniquement.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # pousser la branche automation/composer-lock
+      actions: read # lire l'artefact d'une autre exécution
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_pgsql, pgsql, redis, intl, bcmath, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Refuser si composer.lock est déjà versionné
+        run: |
+          if [ -f composer.lock ]; then
+            echo "::error::composer.lock est déjà présent sur main : workflow inutile."
+            exit 1
+          fi
+
+      - name: Récupérer l'artefact composer-lock existant
+        id: artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: composer-lock
+          run-id: ${{ inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: artifact-lock
+
+      - name: Vérifier l'artefact ou générer un nouveau lockfile
+        run: |
+          if [ "${{ steps.artifact.outcome }}" = "success" ] && [ -f artifact-lock/composer.lock ]; then
+            cp artifact-lock/composer.lock composer.lock
+            if composer validate --strict --no-check-publish; then
+              echo "source=artefact de l'exécution ${{ inputs.source_run_id }}" >> "$GITHUB_ENV"
+              echo "::notice::composer.lock repris de l'exécution ${{ inputs.source_run_id }} et cohérent avec composer.json."
+            else
+              echo "::warning::Artefact incompatible avec composer.json : régénération."
+              rm -f composer.lock
+            fi
+          else
+            echo "::warning::Artefact indisponible : régénération."
+          fi
+          if [ ! -f composer.lock ]; then
+            composer update --no-interaction --no-install --no-scripts --no-progress
+            echo "source=résolution dans GitHub Actions" >> "$GITHUB_ENV"
+          fi
+          rm -rf artifact-lock
+          composer validate --strict --no-check-publish
+
+      - name: Installer et contrôler les dépendances
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          composer audit --no-interaction
+          php artisan --version
+
+      - name: Pousser composer.lock sur automation/composer-lock
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c automation/composer-lock
+          git add composer.lock
+          test "$(git diff --cached --name-only)" = "composer.lock"
+          git commit -m "chore: versionner composer.lock [skip ci]" -m "Source : ${source}."
+          git push origin automation/composer-lock

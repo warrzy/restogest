@@ -27,13 +27,19 @@ outillage de test uniquement). Le correctif proposé rétrograde
 `@vue/test-utils`. `make verify` audite les dépendances de production
 (`--audit-level=high`) : 0 vulnérabilité.
 
-## KI-005 — Push GitHub refusé par le contrôle des actions de la session
-Les droits GitHub sont suffisants (admin), mais `git push origin main` a été
-refusé par le contrôle automatique des actions de la session de l'agent.
-Le travail n'existe que localement et dans l'archive ZIP fournie à
-l'utilisateur. **Solution** : approbation explicite du push par l'utilisateur.
+## KI-005 — Push GitHub (RÉSOLU le 2026-12-15)
+Autorisation explicite de l'utilisateur ; `git push origin main` fonctionne
+(avance rapide uniquement).
 
-## KI-006 — Résultats GitHub Actions illisibles par l'agent
-Le proxy refuse les chemins `/actions` de l'API GitHub. À tester après le
-premier push : l'API des « check runs » du commit. À défaut, l'utilisateur
-consulte l'onglet Actions.
+## KI-006 — Résultats GitHub Actions (RÉSOLU le 2026-12-15)
+Les check-runs et les journaux de jobs sont lisibles via `gh api` :
+`scripts/ci-status.sh HEAD --wait`.
+
+## KI-007 — Artefacts GitHub Actions non téléchargeables par l'agent
+Le téléchargement d'un artefact redirige vers `*.blob.core.windows.net`,
+refusé par le proxy. `composer.lock` est généré en CI (artefact
+`composer-lock`) mais ne peut pas être récupéré par l'agent pour être versionné.
+**Solutions** : l'utilisateur télécharge l'artefact depuis l'onglet Actions et
+le joint à la conversation ; ou autorisation de Packagist (l'agent génère
+alors le lock localement). Tant que le lock n'est pas versionné, chaque
+exécution CI résout les dépendances à nouveau (résultats non strictement reproductibles).

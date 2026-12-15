@@ -60,3 +60,14 @@ Permissions `contents: read` uniquement, aucun secret.
 PHPStan ne résout pas le `$this` lié par Pest dans les closures.
 **Décision** : analyser `app`, `config`, `database`, `routes`, `bootstrap/app.php`
 et `tests/TestCase.php` ; les tests sont couverts par leur exécution.
+
+## ADR-013 — GitHub Actions comme environnement de validation PHP (2026-12-15)
+Packagist est inaccessible depuis l'environnement de l'agent.
+**Décision** : la CI est l'environnement de référence pour Pest, Larastan,
+migrations et Playwright contre l'application ; l'agent lit check-runs et
+journaux via `scripts/ci-status.sh`. Les vérifications locales possibles
+(frontend, Pint) sont faites avant chaque exécution distante.
+
+## ADR-014 — Connexions MySQL/MariaDB retirées (2026-12-15)
+**Décision** : `config/database.php` ne garde que sqlite, pgsql et sqlsrv du
+squelette ; le projet cible PostgreSQL uniquement.

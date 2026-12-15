@@ -39,6 +39,11 @@ return [
 
     'mailers' => [
 
+        // Développement : messages enregistrés dans storage/app/devbox (voir /_dev/mailbox).
+        'devbox' => [
+            'transport' => 'devbox',
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),

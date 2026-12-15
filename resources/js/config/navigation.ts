@@ -3,24 +3,25 @@ import {
     BarChart3,
     Boxes,
     Building2,
-    CalendarClock,
     ChefHat,
-    CreditCard,
-    LayoutDashboard,
+    ClipboardList,
+    Contact,
     Landmark,
-    ReceiptText,
-    ScrollText,
+    LayoutDashboard,
+    Receipt,
+    Settings,
+    ShieldCheck,
     ShoppingCart,
-    UserCog,
-    Users,
-    UtensilsCrossed,
-    Wallet,
+    Truck,
     Armchair,
+    UtensilsCrossed,
+    Users,
+    Wallet,
 } from '@lucide/vue';
 
 /**
  * Statut d'une entrée de navigation :
- * - available : module livré, lien actif ;
+ * - available : module livré ;
  * - planned   : module prévu à la feuille de route (docs/ROADMAP.md), affiché désactivé.
  */
 export type NavStatus = 'available' | 'planned';
@@ -33,6 +34,8 @@ export interface NavItem {
     /** Domaine fonctionnel correspondant (docs/ARCHITECTURE.md). */
     domain: string;
     status: NavStatus;
+    /** Permission requise pour afficher l'entrée (contrôlée aussi côté serveur). */
+    permission?: string;
 }
 
 export interface NavSection {
@@ -43,8 +46,8 @@ export interface NavSection {
 
 export const navigation: NavSection[] = [
     {
-        key: 'pilotage',
-        label: 'Pilotage',
+        key: 'home',
+        label: 'Tableau de bord',
         items: [
             {
                 key: 'dashboard',
@@ -54,120 +57,35 @@ export const navigation: NavSection[] = [
                 domain: 'Reporting',
                 status: 'available',
             },
-            {
-                key: 'reports',
-                label: 'Rapports',
-                href: '/app/rapports',
-                icon: BarChart3,
-                domain: 'Reporting',
-                status: 'planned',
-            },
         ],
     },
     {
         key: 'operations',
         label: 'Opérations',
         items: [
-            {
-                key: 'pos',
-                label: 'Caisse',
-                href: '/app/caisse',
-                icon: ShoppingCart,
-                domain: 'Sales',
-                status: 'planned',
-            },
-            {
-                key: 'dining',
-                label: 'Salle et tables',
-                href: '/app/salle',
-                icon: Armchair,
-                domain: 'Dining',
-                status: 'planned',
-            },
-            {
-                key: 'kitchen',
-                label: 'Cuisine',
-                href: '/app/cuisine',
-                icon: ChefHat,
-                domain: 'Kitchen',
-                status: 'planned',
-            },
-            {
-                key: 'reservations',
-                label: 'Réservations',
-                href: '/app/reservations',
-                icon: CalendarClock,
-                domain: 'Reservations',
-                status: 'planned',
-            },
+            { key: 'pos', label: 'Caisse', href: '/app/caisse', icon: ShoppingCart, domain: 'Sales', status: 'planned' },
+            { key: 'orders', label: 'Commandes', href: '/app/commandes', icon: ClipboardList, domain: 'Sales', status: 'planned' },
+            { key: 'tables', label: 'Tables', href: '/app/tables', icon: Armchair, domain: 'Dining', status: 'planned' },
+            { key: 'kitchen', label: 'Cuisine', href: '/app/cuisine', icon: ChefHat, domain: 'Kitchen', status: 'planned' },
         ],
     },
     {
-        key: 'catalog',
-        label: 'Carte et stocks',
+        key: 'management',
+        label: 'Gestion',
         items: [
-            {
-                key: 'catalog',
-                label: 'Menus et produits',
-                href: '/app/carte',
-                icon: UtensilsCrossed,
-                domain: 'Catalog',
-                status: 'planned',
-            },
-            {
-                key: 'inventory',
-                label: 'Stocks',
-                href: '/app/stocks',
-                icon: Boxes,
-                domain: 'Inventory',
-                status: 'planned',
-            },
-            {
-                key: 'purchasing',
-                label: 'Achats',
-                href: '/app/achats',
-                icon: ReceiptText,
-                domain: 'Purchasing',
-                status: 'planned',
-            },
+            { key: 'catalog', label: 'Catalogue', href: '/app/catalogue', icon: UtensilsCrossed, domain: 'Catalog', status: 'planned' },
+            { key: 'inventory', label: 'Stocks', href: '/app/stocks', icon: Boxes, domain: 'Inventory', status: 'planned' },
+            { key: 'purchasing', label: 'Achats', href: '/app/achats', icon: Truck, domain: 'Purchasing', status: 'planned' },
+            { key: 'customers', label: 'Clients', href: '/app/clients', icon: Contact, domain: 'Customers', status: 'planned' },
         ],
     },
     {
         key: 'finance',
-        label: 'Clients et finances',
+        label: 'Finances',
         items: [
-            {
-                key: 'customers',
-                label: 'Clients',
-                href: '/app/clients',
-                icon: Users,
-                domain: 'Customers',
-                status: 'planned',
-            },
-            {
-                key: 'payments',
-                label: 'Paiements',
-                href: '/app/paiements',
-                icon: CreditCard,
-                domain: 'Payments',
-                status: 'planned',
-            },
-            {
-                key: 'cash-register',
-                label: 'Clôtures de caisse',
-                href: '/app/clotures',
-                icon: Wallet,
-                domain: 'CashRegister',
-                status: 'planned',
-            },
-            {
-                key: 'accounting',
-                label: 'Comptabilité',
-                href: '/app/comptabilite',
-                icon: Landmark,
-                domain: 'Accounting',
-                status: 'planned',
-            },
+            { key: 'expenses', label: 'Dépenses', href: '/app/depenses', icon: Wallet, domain: 'Accounting', status: 'planned' },
+            { key: 'reports', label: 'Rapports', href: '/app/rapports', icon: BarChart3, domain: 'Reporting', status: 'planned' },
+            { key: 'accounting', label: 'Comptabilité', href: '/app/comptabilite', icon: Landmark, domain: 'Accounting', status: 'planned' },
         ],
     },
     {
@@ -175,32 +93,63 @@ export const navigation: NavSection[] = [
         label: 'Administration',
         items: [
             {
+                key: 'organization',
+                label: 'Organisation',
+                href: '/app/organisation',
+                icon: Receipt,
+                domain: 'Tenancy',
+                status: 'available',
+                permission: 'organization.view',
+            },
+            {
                 key: 'establishments',
                 label: 'Établissements',
                 href: '/app/etablissements',
                 icon: Building2,
                 domain: 'Restaurants',
-                status: 'planned',
+                status: 'available',
+                permission: 'establishment.view',
             },
             {
-                key: 'users',
-                label: 'Utilisateurs',
-                href: '/app/utilisateurs',
-                icon: UserCog,
+                key: 'members',
+                label: 'Collaborateurs',
+                href: '/app/collaborateurs',
+                icon: Users,
                 domain: 'Identity',
-                status: 'planned',
+                status: 'available',
+                permission: 'employee.view',
             },
             {
-                key: 'audit',
-                label: "Journal d'audit",
-                href: '/app/audit',
-                icon: ScrollText,
-                domain: 'Audit',
-                status: 'planned',
+                key: 'roles',
+                label: 'Rôles et permissions',
+                href: '/app/roles',
+                icon: ShieldCheck,
+                domain: 'Identity',
+                status: 'available',
+                permission: 'role.view',
+            },
+            {
+                key: 'settings',
+                label: 'Paramètres',
+                href: '/app/parametres',
+                icon: Settings,
+                domain: 'Tenancy',
+                status: 'available',
+                permission: 'organization.view',
             },
         ],
     },
 ];
+
+/** Filtre la navigation selon les permissions (affichage uniquement ; le serveur reste l'autorité). */
+export function visibleNavigation(sections: NavSection[], permissions: readonly string[]): NavSection[] {
+    return sections
+        .map((section) => ({
+            ...section,
+            items: section.items.filter((item) => !item.permission || permissions.includes(item.permission)),
+        }))
+        .filter((section) => section.items.length > 0);
+}
 
 /** Normalise une URL (sans query string, hash ni slash final). */
 function normalizePath(url: string): string {

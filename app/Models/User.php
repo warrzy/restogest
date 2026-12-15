@@ -4,31 +4,99 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Domain\Identity\Models\Membership;
+use App\Domain\Identity\Notifications\ResetPasswordNotification;
+use App\Domain\Identity\Notifications\VerifyEmailNotification;
+use App\Support\Database\HasPublicUlid;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+/**
+ * @property int $id
+ * @property string $ulid
+ * @property string $name
+ * @property string|null $first_name
+ * @property string|null $last_name
+ * @property string $email
+ * @property string|null $phone
+ * @property Carbon|null $email_verified_at
+ * @property string $password
+ * @property string|null $avatar_path
+ * @property bool $is_platform_admin
+ * @property Carbon|null $deactivated_at
+ * @property Carbon|null $last_login_at
+ * @property int|null $current_organization_id
+ * @property int|null $current_establishment_id
+ * @property-read Collection<int, Membership> $memberships
+ */
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasPublicUlid, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    /** @var list<string> */
+    protected $fillable = ['first_name', 'last_name', 'name', 'email', 'phone', 'password'];
+
+    /** @var list<string> */
+    protected $hidden = ['password', 'remember_token'];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_platform_admin' => 'boolean',
+            'deactivated_at' => 'datetime',
+            'last_login_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Le nom complet est dérivé du prénom et du nom.
+        static::saving(function (User $user): void {
+            $full = trim(($user->first_name ?? '').' '.($user->last_name ?? ''));
+            if ($full !== '') {
+                $user->name = $full;
+            }
+        });
+    }
+
+    /** @return HasMany<Membership, $this> */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class);
+    }
+
+    public function isDeactivated(): bool
+    {
+        return $this->deactivated_at !== null;
+    }
+
+    public function initials(): string
+    {
+        $parts = array_filter([$this->first_name, $this->last_name]);
+        if ($parts === []) {
+            $parts = explode(' ', $this->name);
+        }
+
+        return mb_strtoupper(implode('', array_map(fn (string $p): string => mb_substr($p, 0, 1), array_slice($parts, 0, 2))));
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailNotification);
+    }
+
+    /** @param string $token */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 }

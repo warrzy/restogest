@@ -14,6 +14,9 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->guardAgainstNonTestDatabase();
+
+        // Les tests HTTP ne dépendent pas du build Vite (manifest absent en CI backend).
+        $this->withoutVite();
     }
 
     /**

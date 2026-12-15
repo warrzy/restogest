@@ -78,7 +78,7 @@ jobs:
           path: storage/framework/cache/phpstan
           key: phpstan-${{ github.sha }}
           restore-keys: phpstan-
-      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress --error-format=github
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress --error-format=table
       - run: composer audit --no-interaction
 
   frontend:

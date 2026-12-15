@@ -40,7 +40,7 @@ jobs:
         if: hashFiles('composer.lock') == ''
         run: |
           echo "::warning::composer.lock absent : résolution initiale des dépendances."
-          composer update --no-interaction --no-install --no-progress
+          composer update --no-interaction --no-install --no-scripts --no-progress
       - name: Vérifier la cohérence du lockfile
         run: composer validate --strict --no-check-publish
       - uses: actions/upload-artifact@v4

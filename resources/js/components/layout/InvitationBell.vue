@@ -37,8 +37,14 @@ function accept(ulid: string): void {
             </span>
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
-            <DropdownMenuContent align="end" :side-offset="6" class="z-50 w-80 rounded-lg border border-border bg-popover p-1 shadow-md">
-                <DropdownMenuLabel class="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Notifications</DropdownMenuLabel>
+            <DropdownMenuContent
+                align="end"
+                :side-offset="6"
+                class="z-50 w-80 rounded-lg border border-border bg-popover p-1 shadow-md"
+            >
+                <DropdownMenuLabel class="px-2 py-1.5 text-xs font-semibold text-muted-foreground"
+                    >Notifications</DropdownMenuLabel
+                >
                 <p v-if="!invitations.length" class="px-2 py-3 text-sm text-muted-foreground">Aucune notification.</p>
                 <DropdownMenuItem
                     v-for="invitation in invitations"
@@ -48,7 +54,9 @@ function accept(ulid: string): void {
                     @select="accept(invitation.ulid)"
                 >
                     <span class="font-medium">Invitation : {{ invitation.organization }}</span>
-                    <span class="text-xs text-muted-foreground">Rôle : {{ invitation.role }} — cliquer pour accepter</span>
+                    <span class="text-xs text-muted-foreground"
+                        >Rôle : {{ invitation.role }} — cliquer pour accepter</span
+                    >
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenuPortal>

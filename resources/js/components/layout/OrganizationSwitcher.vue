@@ -31,8 +31,15 @@ function switchTo(ulid: string): void {
             data-testid="organization-switcher"
             :aria-label="`Organisation active : ${tenant.organization.name}`"
         >
-            <span class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-brand text-white">
-                <img v-if="tenant.organization.logo_url" :src="tenant.organization.logo_url" alt="" class="size-full object-cover" />
+            <span
+                class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-brand text-white"
+            >
+                <img
+                    v-if="tenant.organization.logo_url"
+                    :src="tenant.organization.logo_url"
+                    alt=""
+                    class="size-full object-cover"
+                />
                 <Building v-else class="size-5" aria-hidden="true" />
             </span>
             <span v-if="!collapsed" class="flex min-w-0 flex-1 flex-col">
@@ -47,7 +54,9 @@ function switchTo(ulid: string): void {
                 :side-offset="6"
                 class="z-50 w-64 rounded-lg border border-border bg-popover p-1 shadow-md"
             >
-                <DropdownMenuLabel class="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Mes organisations</DropdownMenuLabel>
+                <DropdownMenuLabel class="px-2 py-1.5 text-xs font-semibold text-muted-foreground"
+                    >Mes organisations</DropdownMenuLabel
+                >
                 <DropdownMenuItem
                     v-for="org in tenant.organizations"
                     :key="org.ulid"

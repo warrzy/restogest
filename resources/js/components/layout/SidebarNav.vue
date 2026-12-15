@@ -56,11 +56,21 @@ const itemClass = 'flex min-h-touch w-full items-center gap-3 rounded-md px-3 te
                         :data-testid="`nav-${item.key}`"
                         aria-disabled="true"
                         :title="props.collapsed ? `${item.label} (bientôt disponible)` : undefined"
-                        :class="cn(itemClass, props.collapsed && 'justify-center px-0', 'cursor-not-allowed text-sidebar-muted')"
+                        :class="
+                            cn(
+                                itemClass,
+                                props.collapsed && 'justify-center px-0',
+                                'cursor-not-allowed text-sidebar-muted',
+                            )
+                        "
                     >
                         <component :is="item.icon" class="size-5 shrink-0" aria-hidden="true" />
                         <span :class="props.collapsed ? 'sr-only' : 'truncate'">{{ item.label }}</span>
-                        <Badge v-if="!props.collapsed" variant="outline" class="ml-auto text-[0.65rem] text-sidebar-muted">
+                        <Badge
+                            v-if="!props.collapsed"
+                            variant="outline"
+                            class="ml-auto text-[0.65rem] text-sidebar-muted"
+                        >
                             Bientôt
                         </Badge>
                     </span>

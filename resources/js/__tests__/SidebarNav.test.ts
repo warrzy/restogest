@@ -30,7 +30,8 @@ function render(currentUrl: string) {
 describe('SidebarNav', () => {
     it('affiche toutes les sections en français', () => {
         const wrapper = render('/app');
-        expect(wrapper.text()).toContain('Pilotage');
+        expect(wrapper.text()).toContain('Opérations');
+        expect(wrapper.text()).toContain('Administration');
         expect(wrapper.text()).toContain('Tableau de bord');
         expect(wrapper.text()).toContain('Caisse');
         expect(wrapper.findAll('li')).toHaveLength(navigation.flatMap((s) => s.items).length);

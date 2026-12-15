@@ -64,12 +64,12 @@ final class InvitationController extends Controller
         return $this->finish($request, $accept, $user, $invitation);
     }
 
-    public function acceptFromApp(Request $request, string $invitation, AcceptInvitation $accept): RedirectResponse
+    public function acceptFromApp(Request $request, string $pendingInvitation, AcceptInvitation $accept): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
         abort_unless($user->hasVerifiedEmail(), 403);
-        $model = Invitation::query()->where('ulid', $invitation)
+        $model = Invitation::query()->where('ulid', $pendingInvitation)
             ->whereRaw('lower(email) = ?', [Str::lower($user->email)])->firstOrFail();
 
         return $this->finish($request, $accept, $user, $model);

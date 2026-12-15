@@ -33,8 +33,14 @@ function switchTo(ulid: string): void {
             <ChevronDown class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
-            <DropdownMenuContent align="end" :side-offset="6" class="z-50 w-64 rounded-lg border border-border bg-popover p-1 shadow-md">
-                <DropdownMenuLabel class="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Établissement actif</DropdownMenuLabel>
+            <DropdownMenuContent
+                align="end"
+                :side-offset="6"
+                class="z-50 w-64 rounded-lg border border-border bg-popover p-1 shadow-md"
+            >
+                <DropdownMenuLabel class="px-2 py-1.5 text-xs font-semibold text-muted-foreground"
+                    >Établissement actif</DropdownMenuLabel
+                >
                 <DropdownMenuItem
                     v-for="est in tenant.establishments"
                     :key="est.ulid"
@@ -43,7 +49,11 @@ function switchTo(ulid: string): void {
                     @select="switchTo(est.ulid)"
                 >
                     <span class="flex-1 truncate">{{ est.name }}</span>
-                    <Check v-if="est.ulid === tenant.establishment?.ulid" class="size-4 text-brand" aria-hidden="true" />
+                    <Check
+                        v-if="est.ulid === tenant.establishment?.ulid"
+                        class="size-4 text-brand"
+                        aria-hidden="true"
+                    />
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenuPortal>

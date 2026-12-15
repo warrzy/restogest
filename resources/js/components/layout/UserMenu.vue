@@ -28,7 +28,11 @@ const user = computed(() => page.props.auth?.user);
             <UserAvatar :name="user.name" :initials="user.initials" :url="user.avatar_url" size="sm" />
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
-            <DropdownMenuContent align="end" :side-offset="6" class="z-50 w-60 rounded-lg border border-border bg-popover p-1 shadow-md">
+            <DropdownMenuContent
+                align="end"
+                :side-offset="6"
+                class="z-50 w-60 rounded-lg border border-border bg-popover p-1 shadow-md"
+            >
                 <DropdownMenuLabel class="px-2 py-2">
                     <span class="block truncate text-sm font-semibold">{{ user.name }}</span>
                     <span class="block truncate text-xs text-muted-foreground">{{ user.email }}</span>

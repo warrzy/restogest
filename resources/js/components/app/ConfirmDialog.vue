@@ -41,7 +41,9 @@ const emit = defineEmits<{ confirm: [] }>();
                 data-testid="confirm-dialog"
             >
                 <AlertDialogTitle class="text-lg font-semibold text-foreground">{{ title }}</AlertDialogTitle>
-                <AlertDialogDescription class="mt-2 text-sm text-muted-foreground">{{ description }}</AlertDialogDescription>
+                <AlertDialogDescription class="mt-2 text-sm text-muted-foreground">{{
+                    description
+                }}</AlertDialogDescription>
                 <slot name="body" />
                 <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                     <AlertDialogCancel :class="cn(buttonVariants({ variant: 'outline' }))">Annuler</AlertDialogCancel>

@@ -62,7 +62,7 @@ Route::middleware(['auth', 'tenant'])->prefix('app')->name('app.')->group(functi
 
     Route::post('/contexte/organisation', [ContextController::class, 'organization'])->name('context.organization');
     Route::post('/contexte/etablissement', [ContextController::class, 'establishment'])->name('context.establishment');
-    Route::post('/invitations/{invitation}/accepter', [InvitationController::class, 'acceptFromApp'])->name('invitations.accept');
+    Route::post('/invitations/{pendingInvitation}/accepter', [InvitationController::class, 'acceptFromApp'])->name('invitations.accept');
 
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');

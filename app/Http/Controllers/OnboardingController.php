@@ -43,11 +43,7 @@ final class OnboardingController extends Controller
             if ($hasOrganization && ! $request->boolean('nouvelle')) {
                 return redirect()->route('app.dashboard');
             }
-            $draft = OnboardingDraft::query()->create([
-                'user_id' => $user->id,
-                'step' => self::FIRST_STEP,
-                'data' => ['mode' => $hasOrganization ? 'additional' : 'first'],
-            ]);
+            $draft = $this->startDraft($user);
         }
 
         $requested = (int) $request->query('etape', (string) $draft->step);
@@ -74,6 +70,9 @@ final class OnboardingController extends Controller
         /** @var User $user */
         $user = $request->user();
         $draft = $this->openDraft($user);
+        if ($draft === null && $step === self::FIRST_STEP) {
+            $draft = $this->startDraft($user);
+        }
         abort_if($draft === null || $step < self::FIRST_STEP || $step > 4 || $step > $draft->step, 404);
 
         $data = $draft->data;
@@ -169,6 +168,17 @@ final class OnboardingController extends Controller
         }
 
         return redirect()->route('app.dashboard');
+    }
+
+    private function startDraft(User $user): OnboardingDraft
+    {
+        $hasOrganization = Membership::query()->where('user_id', $user->id)->active()->exists();
+
+        return OnboardingDraft::query()->create([
+            'user_id' => $user->id,
+            'step' => self::FIRST_STEP,
+            'data' => ['mode' => $hasOrganization ? 'additional' : 'first'],
+        ]);
     }
 
     private function openDraft(User $user): ?OnboardingDraft

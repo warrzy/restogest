@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isNavItemActive, navigation } from '@/config/navigation';
+import { isNavItemActive, navigation, visibleNavigation } from '@/config/navigation';
 
 const items = navigation.flatMap((section) => section.items);
 
@@ -12,7 +12,7 @@ describe('configuration de la navigation', () => {
 
     it("n'active que les modules livrés", () => {
         const available = items.filter((item) => item.status === 'available').map((item) => item.key);
-        expect(available).toEqual(['dashboard']);
+        expect(available).toEqual(['dashboard', 'organization', 'establishments', 'members', 'roles', 'settings']);
     });
 
     it('rattache chaque entrée à un domaine documenté', () => {
@@ -40,6 +40,38 @@ describe('configuration de la navigation', () => {
             expect(domains).toContain(item.domain);
             expect(item.href.startsWith('/app')).toBe(true);
         }
+    });
+});
+
+describe('visibleNavigation', () => {
+    it('masque les entrées dont la permission manque', () => {
+        const keys = visibleNavigation(navigation, ['establishment.view'])
+            .flatMap((s) => s.items)
+            .map((i) => i.key);
+        expect(keys).toContain('establishments');
+        expect(keys).not.toContain('members');
+        expect(keys).not.toContain('roles');
+        expect(keys).toContain('dashboard');
+    });
+
+    it('affiche toute l’administration au propriétaire', () => {
+        const all = ['organization.view', 'establishment.view', 'employee.view', 'role.view'];
+        const admin = visibleNavigation(navigation, all).find((s) => s.key === 'admin');
+        expect(admin?.items.map((i) => i.key)).toEqual([
+            'organization',
+            'establishments',
+            'members',
+            'roles',
+            'settings',
+        ]);
+    });
+
+    it('conserve les modules à venir (désactivés) pour tous', () => {
+        const keys = visibleNavigation(navigation, [])
+            .flatMap((s) => s.items)
+            .map((i) => i.key);
+        expect(keys).toContain('pos');
+        expect(keys).toContain('accounting');
     });
 });
 

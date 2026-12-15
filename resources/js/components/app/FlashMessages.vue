@@ -30,12 +30,21 @@ watch(
             :data-testid="`flash-${visible.type}`"
             :role="visible.type === 'error' ? 'alert' : 'status'"
             class="pointer-events-auto flex max-w-lg items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-md"
-            :class="visible.type === 'error' ? 'border-destructive/30 bg-card text-destructive' : 'border-success/30 bg-card text-foreground'"
+            :class="
+                visible.type === 'error'
+                    ? 'border-destructive/30 bg-card text-destructive'
+                    : 'border-success/30 bg-card text-foreground'
+            "
         >
             <CircleAlert v-if="visible.type === 'error'" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <CircleCheck v-else class="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
             <span class="flex-1">{{ visible.text }}</span>
-            <button type="button" class="text-muted-foreground hover:text-foreground" aria-label="Fermer" @click="visible = null">
+            <button
+                type="button"
+                class="text-muted-foreground hover:text-foreground"
+                aria-label="Fermer"
+                @click="visible = null"
+            >
                 <X class="size-4" />
             </button>
         </div>

@@ -28,7 +28,9 @@ onBeforeUnmount(() => {
 <template>
     <FieldWrapper :id="id" :label="label" :error="error" :hint="hint ?? 'JPG, PNG ou WebP, 2 Mo maximum.'">
         <div class="flex items-center gap-4">
-            <span class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
+            <span
+                class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted"
+            >
                 <img v-if="preview" :src="preview" alt="" class="size-full object-cover" />
                 <ImageUp v-else class="size-6 text-muted-foreground" aria-hidden="true" />
             </span>

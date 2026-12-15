@@ -25,9 +25,4 @@ trait HasPublicUlid
     {
         return 'ulid';
     }
-
-    public function newUniqueId(): string
-    {
-        return strtolower((string) parent::newUniqueId());
-    }
 }

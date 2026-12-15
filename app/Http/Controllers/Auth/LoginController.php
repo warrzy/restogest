@@ -31,6 +31,11 @@ final class LoginController extends Controller
         $user->forceFill(['last_login_at' => now()])->saveQuietly();
         $audit->handle('auth.login', $user, $user->current_organization_id);
 
+        $invitationToken = $request->session()->get('invitation_token');
+        if (is_string($invitationToken)) {
+            return redirect()->route('invitations.show', ['token' => $invitationToken]);
+        }
+
         return redirect()->intended(route('app.dashboard'));
     }
 

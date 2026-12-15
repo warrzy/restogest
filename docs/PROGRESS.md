@@ -2,10 +2,49 @@
 
 ## Phase actuelle
 
-**Phase 0 — VALIDÉE le 2026-12-15** (CI verte sur `4516690`, installation depuis
-`composer.lock` versionné ; `make report` local : 13 réussies, 0 échec,
-1 non exécutée pour restriction réseau — audit Composer, vérifié en CI).
-**Phase 1 — Identity et multi-tenant : en cours.** Reprise : `docs/SESSION_STATE.md`.
+**Phase 0 — VALIDÉE (2026-12-15).** **Phase 1 — Identité et multi-tenant :
+VALIDÉE (2026-12-15)**, CI verte sur `a006ca5`
+(https://github.com/warrzy/restogest/actions/runs/49570683829).
+Phase 2 non commencée. Reprise : `docs/SESSION_STATE.md`.
+
+## Critères de validation de la phase 1
+
+| Critère | État | Preuve |
+| --- | --- | --- |
+| Créer son compte | ✔ | Pest Auth, Playwright 01 |
+| Créer son organisation | ✔ | Pest Onboarding, Playwright 02, 12 |
+| Créer plusieurs établissements | ✔ | Pest Establishment, Playwright 03, 05 |
+| Inviter ses collaborateurs | ✔ | Pest Invitation, Playwright 07-08 |
+| Gérer leurs permissions | ✔ | Pest Members/Isolation, Playwright 09-10 |
+| Changer d'établissement | ✔ | Pest Establishment, Playwright 06 |
+| Données réellement persistées (PostgreSQL) | ✔ | Pest Feature sur PostgreSQL, rechargements Playwright |
+| Organisations isolées | ✔ | 14 tests d'isolation + contraintes de base + Playwright 11 |
+| Mobile et ordinateur | ✔ | Playwright 15 (3 formats), absence de débordement |
+| Parcours critiques testés | ✔ | 15 parcours, 23 tests navigateur |
+| CI complète verte | ✔ | Exécution 49570683829 |
+| Code sauvegardé sur GitHub | ✔ | `origin/main` |
+| Documentation à jour | ✔ | docs/ |
+
+## Fonctionnalités livrées en phase 1
+
+- Authentification : inscription, connexion, « rester connecté »,
+  déconnexion, mot de passe oublié et réinitialisation, vérification d'e-mail,
+  profil, changement de mot de passe (autres sessions déconnectées), avatar,
+  comptes désactivés, limitation des tentatives, session expirée, messages
+  en français, boîte aux lettres de développement.
+- Onboarding en 5 étapes avec reprise, idempotence et transaction.
+- Organisations : consultation, modification (RCCM, identifiant fiscal, forme
+  juridique facultatifs), logo, paramètres par défaut, archivage contrôlé,
+  changement d'organisation, création d'organisations supplémentaires.
+- Établissements : liste, recherche, filtres, création, détail, modification,
+  activation/désactivation, horaires, fermetures, services, affectations,
+  sélection de l'établissement actif conservée.
+- Collaborateurs : liste filtrée selon le périmètre, invitation (temporaire,
+  usage unique, révocable, liée à l'e-mail et à l'organisation), renvoi,
+  annulation, comptes existants, modification de rôle et d'affectations,
+  désactivation/réactivation, protection du dernier propriétaire.
+- RBAC : 9 rôles, 26 permissions (docs/PERMISSIONS.md), délégation au
+  moindre privilège ; journal d'audit immuable ; données de démonstration.
 
 ## Critères d'acceptation de la phase 0
 

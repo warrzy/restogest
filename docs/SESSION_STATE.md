@@ -3,77 +3,71 @@
 > À lire au démarrage de chaque session, juste après CLAUDE.md. Mis à jour à chaque lot.
 
 - **Mis à jour** : 2026-12-15 (Europe/Paris)
-- **Branche** : `main`, suivie de `origin/main`
-- **Dernier commit** : voir `git log -1` (documentation, `[skip ci]`) ; dernier
-  commit vérifié par la CI : `f4e9119` — **CI entièrement verte**
-- **Sur GitHub** : oui, poussé en avance rapide (vérifier : `git ls-remote origin`)
-- **Phase en cours** : 0 — **vérifiée en CI, non clôturée** : `composer.lock`
-  n'est pas encore versionné (KI-007)
+- **Branche** : `main`, suivie de `origin/main`, tout est poussé
+- **Dernier commit de code vérifié par la CI** : `a006ca5` — CI entièrement verte
+  (https://github.com/warrzy/restogest/actions/runs/49570683829)
+- **Phase 0** : validée (`d3231e4`). **Phase 1** : validée (commit
+  `feat: phase 1 validée`, documentation seule par-dessus `a006ca5`)
+- **Phase suivante** : 2 — Restaurants + Catalog (non commencée, attend une
+  instruction de l'utilisateur)
 
-## Dernière tâche terminée
+## Environnement local de l'agent
 
-Boucle CI (5 exécutions sur 5 du lot) : corrections Pint (strict types),
-suite Unit versionnée, garde-fou des bases parallèles, config MySQL inutile
-retirée (Larastan), `withoutVite()` dans les tests, cast `APP_URL`.
-Scripts VPS (`install-dev`, `update-dev`, `verify-dev`, `backup-dev`),
-`docs/VPS_SETUP.md`, `scripts/ci-status.sh`, classement des erreurs (CLAUDE.md §3 bis).
+Packagist reste inaccessible, mais `composer install` fonctionne grâce au lock
+versionné et à `scripts/seed-composer-cache.sh` (archives reconstituées depuis
+les dépôts Git officiels). Services : `make up LOCAL=1`. Navigateur : Chrome
+système détecté automatiquement. Pint autonome : `php /opt/tools/pint/builds/pint`
+(ou `vendor/bin/pint`).
 
-## Tâches restantes (phase 0)
+Si l'environnement a été réinitialisé :
+```bash
+make up LOCAL=1
+./scripts/seed-composer-cache.sh && composer install --prefer-dist
+npm ci && cp -n .env.example .env && php artisan key:generate && php artisan migrate
+make report
+```
 
-1. Versionner `composer.lock` : artefact `composer-lock` de l'exécution
-   https://github.com/warrzy/restogest/actions/runs/49507064613 (fourni par
-   l'utilisateur), ou génération locale si Packagist est autorisé.
-2. Après versionnement : une exécution CI de contrôle (doit utiliser
-   `composer install` sur le lock), puis commit de validation
-   `feat: phase 0 validée` et passage à la phase 1 (`docs/PHASE1_SPEC.md`).
+## Tests (2026-12-15)
 
-## Erreurs rencontrées et solutions
+| Vérification | Local | CI (`a006ca5`) |
+| --- | --- | --- |
+| Pest | 82/82 (714 assertions) | 82/82 |
+| dont isolation multi-tenant | 14/14 | 14/14 |
+| Larastan niveau 8 | 0 erreur | 0 erreur |
+| Pint | OK | OK |
+| Migrations fresh → reset → migrate | OK | OK |
+| ESLint, Prettier, vue-tsc | OK | OK |
+| Vitest | 11/11 | 11/11 |
+| Build de production | OK | OK |
+| Playwright (ordinateur, tablette, mobile) | 23/23 | 23/23 |
+| Audit Composer | non exécuté (réseau) | 0 vulnérabilité |
+| Audit npm (production) | 0 | 0 |
 
-| Erreur | Catégorie | Solution | État |
-| --- | --- | --- | --- |
-| `repo.packagist.org`, `codeload.github.com` 403 | Restriction réseau | CI GitHub comme environnement PHP | Contourné par la CI (autorisé) |
-| Docker Hub 403 | Restriction réseau | Services locaux | Non bloquant |
-| `cdn.playwright.dev` 403 | Restriction réseau | Chrome système (`scripts/browser.mjs`) | Résolu |
-| Artefacts CI (`*.blob.core.windows.net`) 403 | Restriction réseau | Téléchargement par l'utilisateur | Ouvert (KI-007) |
-| Push refusé (14/12) | Permission | Autorisation explicite | Résolu |
-| `post-update-cmd` sans `vendor/` en CI | Configuration | `--no-scripts` | Résolu |
-| `tests/Unit` absent (dossier vide non versionné) | Développement | `tests/Unit/SystemHealthTest.php` | Résolu |
-| Pint : `declare_strict_types` sur le squelette | Développement | Pint 1.32.4 officiel (dépôt GitHub) en local | Résolu |
-| Garde-fou refusant `restogest_test_test_N` (Pest parallèle) | Développement | Regex `_test(_test_\d+)?$` | Résolu |
-| Larastan : `Pdo\Mysql` (PHP 8.5) | Configuration | Connexions MySQL/MariaDB retirées | Résolu |
-| Larastan : `rtrim(bool|string)` | Développement | Cast `(string)` | Résolu |
-| `ViteManifestNotFoundException` dans Pest | Configuration | `withoutVite()` dans `TestCase` | Résolu |
+Échoués : aucun. Non exécutés : audit Composer en local (restriction réseau,
+couvert par la CI) ; installation VPS complète ; conteneurs Docker.
 
-## Dépendances manquantes (local)
+## Erreurs corrigées pendant la phase 1 (pour mémoire)
 
-`vendor/` (Packagist bloqué) : Pest, Larastan, migrations Laravel et Playwright
-contre l'application ne tournent qu'en CI. Pint disponible localement :
-`php /opt/tools/pint/builds/pint` (dépôt officiel `laravel/pint`, tag v1.32.4,
-hors dépôt du projet ; à recloner si l'environnement est réinitialisé).
-
-## Tests
-
-- **Réussis en CI (`f4e9119`)** : composer validate ; Pint (33 fichiers) ;
-  Larastan niveau 8 (0 erreur) ; audit Composer (0) ; migrations
-  fresh → reset → migrate ; Pest 17 tests / 60 assertions (Unit, Feature
-  PostgreSQL + Redis, Arch) en parallèle ; ESLint ; Prettier ; vue-tsc ;
-  Vitest 8/8 ; build Vite ; audit npm production (0) ; Playwright 15/15
-  (desktop, tablette, mobile).
-- **Réussis en local** : frontend complet, Pint, `make up LOCAL=1`,
-  `make browser`, `install-dev.sh` étapes `user` + `postgres` (2 passages),
-  `backup-dev.sh --db-only`.
-- **Échoués** : aucun.
-- **Non exécutés** : `make verify`/`make report` complets en local (pas de
-  `vendor/`) ; installation VPS complète (systemd, réseau) ; conteneurs Docker.
+| Erreur | Catégorie | Correction |
+| --- | --- | --- |
+| ULID publics vides (`parent::` dans un trait) | Développement | Surcharge supprimée (Laravel génère déjà en minuscules) |
+| POST d'étape d'onboarding sans brouillon → 404 | Développement | Création du brouillon centralisée |
+| Acceptation d'une invitation d'une autre organisation → 404 (liaison restreinte) | Développement | Paramètre de route distinct, contrôle par e-mail vérifié |
+| Étape 3 non pré-remplie (composant réutilisé) | Développement | Réinitialisation des formulaires à chaque étape |
+| `mkdir(): File exists` sur envois d'e-mails simultanés | Développement | Création de dossier tolérante à la concurrence |
+| Débordement horizontal du profil sur mobile | Développement | Champ fichier flexible |
+| Playwright bloqué à l'arrêt (`artisan serve`) | Infrastructure | Serveur PHP intégré direct (ADR-023) |
+| Sélecteurs de test sur libellés avec astérisque | Développement (tests) | Ciblage par identifiant |
 
 ## Prochaine commande pertinente
 
 ```bash
-git pull --ff-only && ./scripts/ci-status.sh HEAD
-# composer.lock reçu : cp <fichier> composer.lock && composer validate --strict --no-check-publish && git add composer.lock
+git pull --ff-only && make doctor && make report
 ```
 
 ## Prochaine action de développement
 
-Versionner `composer.lock`, contrôle CI, commit de validation de la phase 0,
-puis phase 1 (Identity + Tenancy) selon `docs/PHASE1_SPEC.md`.
+Phase 2 (Restaurants + Catalog) selon `docs/ROADMAP.md`, après accord de
+l'utilisateur. Décisions métier utiles d'ici là : pays et devises de
+lancement, taxes par pays, politique de double authentification (voir
+`docs/PHASE1_SPEC.md`, « Points à valider »).

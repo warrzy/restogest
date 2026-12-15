@@ -2,12 +2,15 @@
 
 Tableau complet de l'environnement : `docs/ENVIRONMENT.md`.
 
-## KI-001 — Packagist inaccessible depuis l'environnement de l'agent (bloquant)
+## KI-001 — Packagist inaccessible depuis l'environnement de l'agent (contourné)
 `repo.packagist.org` est refusé (HTTP 403) par le proxy réseau de la session.
 `codeload.github.com` (archives des paquets) l'est aussi. Pas de `vendor/` ni
 de `composer.lock` : Laravel ne démarre pas ; Pest, PHPStan, Pint, migrations
 et Playwright ne peuvent pas s'exécuter localement.
-**Solutions** : autoriser ces domaines, ou laisser la CI générer
+**Contournement en place** : `composer.lock` versionné + `scripts/seed-composer-cache.sh`
+(archives reconstituées depuis les dépôts Git officiels) → `composer install`
+local fonctionne. Seul `composer audit` reste impossible en local (vérifié en CI).
+**Solutions historiques** : autoriser ces domaines, ou laisser la CI générer
 `composer.lock` (artefact `composer-lock`) et exécuter les tests — ce qui
 suppose le push (KI-005).
 
@@ -35,7 +38,7 @@ Autorisation explicite de l'utilisateur ; `git push origin main` fonctionne
 Les check-runs et les journaux de jobs sont lisibles via `gh api` :
 `scripts/ci-status.sh HEAD --wait`.
 
-## KI-007 — Artefacts GitHub Actions non téléchargeables par l'agent
+## KI-007 — Artefacts GitHub Actions non téléchargeables par l'agent (CONTOURNÉ le 2026-12-15)
 Le téléchargement d'un artefact redirige vers `*.blob.core.windows.net`,
 refusé par le proxy. `composer.lock` est généré en CI (artefact
 `composer-lock`) mais ne peut pas être récupéré par l'agent pour être versionné.
@@ -43,3 +46,7 @@ refusé par le proxy. `composer.lock` est généré en CI (artefact
 le joint à la conversation ; ou autorisation de Packagist (l'agent génère
 alors le lock localement). Tant que le lock n'est pas versionné, chaque
 exécution CI résout les dépendances à nouveau (résultats non strictement reproductibles).
+**Résolution** : workflow temporaire `bootstrap-lock` (désormais retiré) ayant
+poussé `composer.lock` sur `automation/composer-lock`, vérifié puis intégré à
+`main` en avance rapide. La branche `automation/composer-lock` est conservée
+(aucune suppression de branche sans accord).

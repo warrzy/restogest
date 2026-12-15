@@ -2,16 +2,17 @@
 
 ## Phase actuelle
 
-**Phase 0 — Socle technique : VÉRIFIÉE EN CI (`f4e9119`, entièrement verte),
-non clôturée** : `composer.lock` reste à versionner (KI-007). État de reprise
-détaillé : `docs/SESSION_STATE.md`. Dernière mise à jour : 2026-12-15.
+**Phase 0 — VALIDÉE le 2026-12-15** (CI verte sur `4516690`, installation depuis
+`composer.lock` versionné ; `make report` local : 13 réussies, 0 échec,
+1 non exécutée pour restriction réseau — audit Composer, vérifié en CI).
+**Phase 1 — Identity et multi-tenant : en cours.** Reprise : `docs/SESSION_STATE.md`.
 
 ## Critères d'acceptation de la phase 0
 
 | Critère | État | Preuve |
 | --- | --- | --- |
 | Le projet démarre, Vue et Inertia fonctionnent | ✔ CI | Playwright : navigation Inertia (requête `X-Inertia`) |
-| Dépendances fonctionnelles | ◐ | Résolues en CI (133 paquets) ; lock non versionné |
+| Dépendances fonctionnelles | ✔ | `composer.lock` versionné (133 paquets), installé en CI et en local |
 | PostgreSQL et migrations | ✔ CI | fresh → reset → migrate ; tests Feature sur PostgreSQL |
 | Redis | ✔ CI | Test lecture/écriture + `/health` |
 | Page d'accueil, design responsive | ✔ CI | 15 tests Playwright desktop/tablette/mobile, sans débordement |
@@ -21,7 +22,7 @@ détaillé : `docs/SESSION_STATE.md`. Dernière mise à jour : 2026-12-15.
 | Test navigateur de la page d'accueil | ✔ CI | Playwright |
 | Contrôles de qualité | ✔ CI | Pint, Larastan niv. 8, ESLint, Prettier, vue-tsc, audits |
 | Documentation à jour | ✔ | docs/ |
-| Commandes d'automatisation | ◐ | Frontend, `up LOCAL=1`, `browser`, `report` testés localement ; cibles PHP testées seulement via leurs équivalents CI |
+| Commandes d'automatisation | ✔ | `make report`, `verify-*`, `up LOCAL=1`, `browser`, `doctor` exécutés localement |
 
 ## Terminé
 

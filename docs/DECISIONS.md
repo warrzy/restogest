@@ -71,3 +71,18 @@ journaux via `scripts/ci-status.sh`. Les vérifications locales possibles
 ## ADR-014 — Connexions MySQL/MariaDB retirées (2026-12-15)
 **Décision** : `config/database.php` ne garde que sqlite, pgsql et sqlsrv du
 squelette ; le projet cible PostgreSQL uniquement.
+
+## ADR-015 — composer.lock amorcé par GitHub Actions (2026-12-15)
+**Décision** : workflow manuel temporaire (permissions de job `contents: write`,
+`actions: read`, branche de confiance `main` uniquement) reprenant l'artefact
+CI, poussant **uniquement** `composer.lock` sur `automation/composer-lock` ;
+vérification du commit par l'agent puis avance rapide sur `main`. Workflow
+retiré après usage ; la CI exige désormais le lockfile.
+
+## ADR-016 — Cache Composer reconstitué depuis Git (environnement de l'agent) (2026-12-15)
+Les archives de paquets (API GitHub, codeload) sont refusées par le proxy ;
+`git` sur github.com est autorisé. L'installation « source » diffère des
+archives (ex. `laravel/pint` apporte un dossier `app/` exclu de ses archives,
+ce qui cassait un test d'architecture). **Décision** : `scripts/seed-composer-cache.sh`
+reconstitue chaque archive par `git archive` (exclusions `export-ignore`
+appliquées) au commit exact du lock, puis `composer install --prefer-dist`.

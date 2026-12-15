@@ -46,6 +46,8 @@ partagé multi-tenant, Redis. Interface et documentation en français.
   - Interdits : répéter une commande sans information nouvelle, masquer une
     erreur, supprimer/affaiblir un test pour le faire passer, désactiver une
     vérification pour contourner une erreur.
+- **Classer chaque erreur avant d'agir** (voir le tableau du §3 bis) ; une
+  restriction réseau n'est jamais retentée à l'identique.
 - **Boucle intermédiaire** après une fonctionnalité : `make verify-backend`
   et/ou `make verify-frontend`, puis `make verify-e2e` si elle a une interface.
 - **E. Vérification fonctionnelle** (fonctionnalités avec interface) :
@@ -56,6 +58,21 @@ partagé multi-tenant, Redis. Interface et documentation en français.
   vérifications + rapport consolidé `storage/reports/latest.md`), puis revue
   de `git status` / `git diff`. Tout échec → retour à D. Une vérification
   impossible est « non exécutée », jamais « réussie ».
+
+## 3 bis. Diagnostic : classer l'erreur
+
+| Catégorie | Indices typiques | Conduite |
+| --- | --- | --- |
+| Développement | test en échec, exception applicative, erreur de type, lint | Corriger le code (boucle D) |
+| Configuration | `.env`, `APP_KEY`, mauvais identifiants (`28P01`, `WRONGPASS`), port | Corriger la configuration ; ne pas modifier le code pour masquer |
+| Dépendance manquante | `Class not found`, `Cannot find module`, extension PHP absente, `vendor/` absent | Installer via le gestionnaire officiel ; si l'installation échoue, reclasser |
+| Restriction réseau | HTTP 403 du proxy, `Could not resolve host`, délai réseau | **Une seule tentative** ; consigner dans `docs/ENVIRONMENT.md`/`SESSION_STATE.md` ; utiliser un hôte autorisé servant officiellement la même ressource ou la CI ; sinon regrouper la demande d'autorisation ; poursuivre les tâches indépendantes |
+| Permission | `Permission denied`, `EACCES`, action refusée par le contrôle de session | Ne pas contourner ; ajuster propriétaire/mode si c'est notre fichier, sinon demander l'autorisation |
+| Infrastructure | service arrêté, `Connection refused`, disque/mémoire | `make doctor`, `make up` ; redémarrer le service concerné |
+
+`scripts/lib/common.sh` (`classify_error`) applique ce classement aux journaux
+de `make report` sur le VPS. Pour la CI : `scripts/ci-status.sh [commit] --wait`
+affiche l'état des jobs et la fin des journaux en échec.
 
 ## 4. Commandes
 

@@ -140,6 +140,8 @@ if has_step postgres; then
         psqlq -c "alter role ${RG_DB_USER} password '${RG_DB_PASSWORD}'"
         ok "Rôle ${RG_DB_USER} présent"
     fi
+    # CREATEDB : requis par les tests parallèles (bases « *_test_test_N »).
+    psqlq -c "alter role ${RG_DB_USER} createdb"
     for db in "$RG_DB_NAME" "${RG_DB_NAME}_test"; do
         if [ "$(psqlq -c "select 1 from pg_database where datname='${db}'")" != "1" ]; then
             psqlq -c "create database ${db} owner ${RG_DB_USER} encoding 'UTF8' template template0"

@@ -34,6 +34,9 @@ if [ "$(psql_admin -c "select 1 from pg_roles where rolname = '${DB_USERNAME}'")
     echo "Rôle ${DB_USERNAME} créé."
 fi
 
+# CREATEDB : requis par les tests parallèles (bases « *_test_test_N »).
+psql_admin -c "alter role ${DB_USERNAME} createdb"
+
 for db in "$DB_DATABASE" "$TEST_DATABASE"; do
     if [ "$(psql_admin -c "select 1 from pg_database where datname = '${db}'")" != "1" ]; then
         psql_admin -c "create database ${db} owner ${DB_USERNAME} encoding 'UTF8' template template0"

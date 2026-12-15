@@ -26,7 +26,8 @@ abstract class TestCase extends BaseTestCase
         $connection = config('database.default');
         $database = (string) config("database.connections.{$connection}.database");
 
-        if ($database !== ':memory:' && ! str_ends_with($database, '_test')) {
+        // Accepte « *_test » et ses copies créées par les tests parallèles (« *_test_test_N »).
+        if ($database !== ':memory:' && preg_match('/_test(_test_\d+)?$/', $database) !== 1) {
             throw new RuntimeException(
                 "Tests interrompus : la base « {$database} » n'est pas une base de test (suffixe _test attendu)."
             );

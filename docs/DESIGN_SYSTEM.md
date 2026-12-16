@@ -1,4 +1,4 @@
-# Système de design RestoGest
+# Système de design NABA RESTO
 
 Source unique : `resources/css/app.css` (variables CSS exposées à Tailwind 4
 via `@theme inline`). Ne jamais coder une couleur en dur dans un composant.
@@ -16,7 +16,13 @@ via `@theme inline`). Ne jamais coder une couleur en dur dans un composant.
 | `card` | `#FFFFFF` | Cartes blanches | — |
 | `foreground` | `#111827` | Texte principal | 17,74:1 sur blanc |
 | `muted-foreground` | `#4B5563` | Texte secondaire | 7,56:1 sur blanc |
-| `sidebar-muted` | `#6B7280` | Libellés de section, entrées désactivées | 4,83:1 sur blanc |
+| `brand-night` | `#0B3B2E` émeraude nuit | Fonds forts : navigation, en-tête, hero, pied de page | 12,51:1 avec blanc |
+| `brand-gold` | `#E3A72F` mil doré | Décor (bande tissée, logotype sur fond sombre) ; jamais pour du texte sur clair | 5,86:1 sur émeraude nuit |
+| `brand-indigo` | `#22304F` indigo | Bloc intégrations, décor | 13,09:1 avec blanc |
+| `sidebar` | `= brand-night` | Navigation latérale sombre | — |
+| `sidebar-foreground` | `#E6EFE9` | Texte de navigation | 10,65:1 |
+| `sidebar-muted` | `#9BB8AB` | Libellés de section, entrées « Bientôt » | 5,86:1 |
+| `sidebar-active` | `#145C46` | Entrée active (texte blanc) | 7,93:1 |
 | `success` | `#047857` | État positif | 5,48:1 avec blanc |
 | `destructive` | `#B91C1C` | Erreurs, suppressions | 6,47:1 avec blanc |
 
@@ -25,9 +31,17 @@ L'orange vif `#F97316` est exclu pour du texte (contraste insuffisant).
 
 ## Typographie
 
-Inter Variable (auto-hébergée via `@fontsource-variable/inter`, aucune requête
-externe). Titres `font-semibold`/`font-bold`, corps 16px (`text-base`) sur
-mobile, interligne confortable.
+- **Bricolage Grotesque Variable** (`font-display`, auto-hébergée) : titres de
+  page, logotype, chiffres clés. Graisses 700–800, approche serrée.
+- **Inter Variable** (`font-sans`) : corps et interface, 16px sur mobile.
+- Pas de libellés en capitales ; titres en casse de phrase.
+
+## Élément signature : la bande tissée
+
+Utilitaire `weave` : rayures inspirées du Faso Dan Fani (or, terre cuite,
+émeraude, indigo). Utilisée en liseré (logo, bas du hero, pied de page, panneau
+d'authentification, pages d'erreur), toujours décorative (`aria-hidden`).
+Ne pas la multiplier : un liseré par zone au maximum.
 
 ## Dimensions
 

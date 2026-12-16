@@ -1,20 +1,31 @@
 <script setup lang="ts">
 import { UtensilsCrossed } from '@lucide/vue';
 
-withDefaults(defineProps<{ showName?: boolean }>(), { showName: true });
+/**
+ * Logo NABA RESTO : pictogramme couverts sur émeraude, liseré tissé,
+ * logotype en Bricolage Grotesque. tone="dark" pour les fonds sombres.
+ */
+withDefaults(defineProps<{ showName?: boolean; tone?: 'light' | 'dark' }>(), { showName: true, tone: 'light' });
 </script>
 
 <template>
     <span class="inline-flex items-center gap-2.5">
         <span
-            class="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand text-white"
+            class="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg text-white"
+            :class="tone === 'dark' ? 'bg-brand' : 'bg-brand-night'"
             aria-hidden="true"
         >
-            <UtensilsCrossed class="size-5" :stroke-width="2.25" />
-            <span class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-brand-accent ring-2 ring-white" />
+            <UtensilsCrossed class="mb-1 size-5" :stroke-width="2.25" />
+            <span class="absolute inset-x-0 bottom-0 h-1.5 weave" />
         </span>
-        <span v-if="showName" class="text-lg font-semibold tracking-tight text-foreground">
-            Resto<span class="text-brand">Gest</span>
+        <span
+            v-if="showName"
+            class="font-display text-lg leading-none font-extrabold tracking-tight"
+            :class="tone === 'dark' ? 'text-white' : 'text-brand-night'"
+        >
+            NABA<span class="ml-1 font-medium" :class="tone === 'dark' ? 'text-brand-gold' : 'text-brand-accent'"
+                >RESTO</span
+            >
         </span>
     </span>
 </template>

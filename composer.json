@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "warrzy/restogest",
     "type": "project",
-    "description": "RestoGest — SaaS de gestion de restaurants (monolithe modulaire Laravel).",
+    "description": "NABA RESTO (ECOM TOUCH) — SaaS de gestion de restaurants (monolithe modulaire Laravel).",
     "keywords": [
         "restaurant",
         "saas",

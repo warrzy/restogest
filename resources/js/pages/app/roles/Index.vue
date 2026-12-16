@@ -57,7 +57,7 @@ const groups = computed(() => {
                                 <th
                                     :colspan="roles.length + 1"
                                     scope="rowgroup"
-                                    class="px-3 py-2 text-left text-xs font-semibold text-muted-foreground uppercase"
+                                    class="px-3 py-2 text-left text-xs font-semibold text-muted-foreground"
                                 >
                                     {{ group }}
                                 </th>
@@ -88,8 +88,8 @@ const groups = computed(() => {
                 </table>
             </Card>
             <p class="text-sm text-muted-foreground">
-                Le super administrateur relève de la plateforme RestoGest et n'a pas accès aux données des organisations
-                par défaut.
+                Le super administrateur relève de la plateforme NABA RESTO et n'a pas accès aux données des
+                organisations par défaut.
             </p>
         </div>
     </AppLayout>

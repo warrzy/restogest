@@ -132,3 +132,16 @@ la fin de Playwright. **Décision** : `php -S` avec le routeur de Laravel depuis
 **Décision** : `RESTOGEST_AUTH_RATE_LIMIT` (10/min/IP par défaut) relevée
 uniquement pour les tests navigateur parallèles ; la limite de 5 tentatives
 par compte reste active partout et est testée par Pest.
+
+## ADR-025 — Nom commercial NABA RESTO et identité visuelle (2026-12-16)
+
+- Contexte : directive utilisateur (nom « naba resto », éditeur ECOM TOUCH,
+  refonte premium).
+- Décision : nom affiché NABA RESTO partout (interface, e-mails, erreurs,
+  docs) ; identifiants techniques inchangés (`restogest` : dépôt, bases,
+  config `restogest.*`, domaine) pour ne rien casser. Identité : émeraude nuit,
+  or, terre cuite, indigo ; Bricolage Grotesque pour les titres ; bande tissée
+  comme signature. Page d'accueil : ticket de caisse en XOF comme visuel
+  principal, séparation explicite « disponible / en préparation » pour ne rien
+  promettre d'inexistant, mention « sans certification fiscale à ce jour ».
+- Conséquences : jetons ajoutés dans `app.css` (voir `DESIGN_SYSTEM.md`).

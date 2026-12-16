@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Sauvegarde de l'environnement de développement RestoGest du VPS :
+# Sauvegarde de l'environnement de développement NABA RESTO du VPS :
 #   - base PostgreSQL de développement (pg_dump, format custom) ;
 #   - fichier .env (mode 600) ;
 #   - instantané Redis dédié (si accessible) ;
 #   - historique Git complet (git bundle).
 # Ne supprime rien par défaut. KEEP_DAYS=N supprime uniquement les sauvegardes
-# RestoGest de plus de N jours dans RG_BACKUP_DIR.
+# NABA RESTO de plus de N jours dans RG_BACKUP_DIR.
 #
 #   sudo ./scripts/backup-dev.sh [--db-only]
 set -euo pipefail

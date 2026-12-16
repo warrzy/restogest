@@ -23,10 +23,7 @@ const itemClass = 'flex min-h-touch w-full items-center gap-3 rounded-md px-3 te
 <template>
     <nav aria-label="Navigation principale" class="flex flex-col gap-5">
         <div v-for="section in props.sections" :key="section.key" class="flex flex-col gap-1">
-            <p
-                v-if="!props.collapsed"
-                class="px-3 pb-1 text-xs font-semibold tracking-wide text-sidebar-muted uppercase"
-            >
+            <p v-if="!props.collapsed" class="px-3 pb-1 text-xs font-semibold text-sidebar-muted">
                 {{ section.label }}
             </p>
             <ul class="flex flex-col gap-0.5">
@@ -43,7 +40,7 @@ const itemClass = 'flex min-h-touch w-full items-center gap-3 rounded-md px-3 te
                                 props.collapsed && 'justify-center px-0',
                                 isNavItemActive(item, props.currentUrl)
                                     ? 'bg-sidebar-active text-sidebar-active-foreground'
-                                    : 'text-sidebar-foreground hover:bg-muted',
+                                    : 'text-sidebar-foreground hover:bg-sidebar-hover',
                             )
                         "
                         @click="emit('navigate')"

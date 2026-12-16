@@ -1,4 +1,4 @@
-# Image PHP de développement de RestoGest (CLI : artisan serve, queue, tests).
+# Image PHP de développement de NABA RESTO (CLI : artisan serve, queue, tests).
 # Une image de production (PHP-FPM + serveur web) sera définie lors de la phase de déploiement.
 FROM php:8.3-cli-bookworm
 

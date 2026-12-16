@@ -9,7 +9,7 @@ it('affiche la page d’accueil publique via Inertia', function (): void {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Welcome')
-            ->where('app.name', 'RestoGest')
+            ->where('app.name', 'NABA RESTO')
             ->where('app.locale', 'fr')
             ->where('auth', null)
             ->where('tenant', null)

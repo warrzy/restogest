@@ -16,7 +16,7 @@ function submit(): void {
 </script>
 
 <template>
-    <AuthLayout title="Connexion" description="Accédez à votre espace de gestion RestoGest.">
+    <AuthLayout title="Connexion" description="Accédez à votre espace de gestion NABA RESTO.">
         <p v-if="status" class="mb-4 rounded-md bg-brand-soft px-3 py-2 text-sm text-brand" data-testid="status">
             {{ status }}
         </p>

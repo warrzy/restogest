@@ -153,7 +153,7 @@ final class OnboardingController extends Controller
         $request->session()->put(ResolveTenantContext::SESSION_ORGANIZATION, $organizationId);
         $request->session()->forget(ResolveTenantContext::SESSION_ESTABLISHMENT);
 
-        return redirect()->route('app.dashboard')->with('success', 'Votre organisation est prête. Bienvenue sur RestoGest !');
+        return redirect()->route('app.dashboard')->with('success', 'Votre organisation est prête. Bienvenue sur NABA RESTO !');
     }
 
     public function cancel(Request $request): RedirectResponse

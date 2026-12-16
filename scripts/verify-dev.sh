@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Vérifie l'environnement de développement RestoGest du VPS et exécute toutes
+# Vérifie l'environnement de développement NABA RESTO du VPS et exécute toutes
 # les vérifications (make report) contre les bases et l'instance Redis dédiées.
 # Les tests utilisent restogest_test ; le serveur E2E écoute sur RG_APP_PORT+1.
 #

@@ -1,11 +1,12 @@
 /*
- * RestoGest — système de design.
+ * NABA RESTO — système de design.
  * Source unique des couleurs, rayons, ombres et dimensions.
  * Documentation : docs/DESIGN_SYSTEM.md
  */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/bricolage-grotesque';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -49,6 +50,9 @@
     --color-brand-accent: var(--brand-accent);
     --color-brand-accent-foreground: var(--brand-accent-foreground);
     --color-brand-accent-soft: var(--brand-accent-soft);
+    --color-brand-night: var(--brand-night);
+    --color-brand-gold: var(--brand-gold);
+    --color-brand-indigo: var(--brand-indigo);
 
     /* Navigation latérale */
     --color-sidebar: var(--sidebar);
@@ -57,6 +61,7 @@
     --color-sidebar-active: var(--sidebar-active);
     --color-sidebar-active-foreground: var(--sidebar-active-foreground);
     --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-hover: var(--sidebar-hover);
 
     /* Dimensions de mise en page */
     --spacing-sidebar: var(--layout-sidebar-width);
@@ -65,13 +70,16 @@
 }
 
 :root {
-    /* Palette RestoGest (contrastes vérifiés WCAG AA, voir docs/DESIGN_SYSTEM.md) */
+    /* Palette NABA RESTO (contrastes vérifiés WCAG AA, voir docs/DESIGN_SYSTEM.md) */
     --brand: #065f46; /* vert émeraude foncé — 7.7:1 sur blanc */
     --brand-strong: #064e3b;
     --brand-soft: #ecfdf5;
     --brand-accent: #c2410c; /* orange chaleureux — 5.2:1 avec texte blanc */
     --brand-accent-foreground: #ffffff;
     --brand-accent-soft: #fff7ed;
+    --brand-night: #0b3b2e; /* émeraude nuit — fonds forts (texte blanc 12,5:1) */
+    --brand-gold: #e3a72f; /* mil doré — décor uniquement, jamais pour du texte */
+    --brand-indigo: #22304f; /* indigo bogolan — décor et texte sur clair */
 
     --background: #f5f6f7; /* gris très clair */
     --foreground: #111827;
@@ -95,17 +103,37 @@
     --input: #d1d5db;
     --ring: #059669;
 
-    --sidebar: #ffffff;
-    --sidebar-foreground: #1f2937;
-    --sidebar-muted: #6b7280;
-    --sidebar-active: var(--brand-soft);
-    --sidebar-active-foreground: var(--brand);
-    --sidebar-border: #e5e7eb;
+    /* Navigation latérale sombre (émeraude nuit) */
+    --sidebar: var(--brand-night);
+    --sidebar-foreground: #e6efe9; /* 10,7:1 sur émeraude nuit */
+    --sidebar-muted: #9bb8ab; /* 5,9:1 sur émeraude nuit */
+    --sidebar-active: #145c46;
+    --sidebar-active-foreground: #ffffff;
+    --sidebar-border: #1b5040;
+    --sidebar-hover: #12493a;
 
     --radius: 0.625rem;
     --layout-sidebar-width: 16rem;
     --layout-topbar-height: 4rem;
     --layout-touch-target: 2.75rem; /* 44px, cible tactile minimale */
+}
+
+/* Bande tissée inspirée du Faso Dan Fani (élément signature, décoratif). */
+@utility weave {
+    background-image: repeating-linear-gradient(
+        90deg,
+        var(--brand-gold) 0 14px,
+        var(--brand-night) 14px 18px,
+        var(--brand-accent) 18px 30px,
+        var(--brand-indigo) 30px 34px,
+        var(--brand) 34px 52px,
+        var(--brand-night) 52px 56px
+    );
+}
+
+@utility font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
 }
 
 @layer base {

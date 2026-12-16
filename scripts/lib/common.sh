@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fonctions partagées par les scripts d'environnement VPS de RestoGest.
+# Fonctions partagées par les scripts d'environnement VPS de NABA RESTO.
 # Configuration surchargeable par variables d'environnement ou par
 # /etc/restogest/dev.conf (créé par install-dev.sh).
 

@@ -1,4 +1,4 @@
-# RestoGest — commandes d'automatisation.
+# NABA RESTO — commandes d'automatisation.
 # Documentation : README.md et docs/TESTING.md.
 #
 # Les commandes s'exécutent sur la machine locale. Pour les exécuter dans le

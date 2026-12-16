@@ -1,6 +1,6 @@
 # Environnement de développement sur VPS Ubuntu 24.04
 
-Installation reproductible, idempotente et isolée de RestoGest sur un VPS
+Installation reproductible, idempotente et isolée de NABA RESTO sur un VPS
 partagé avec d'autres applications. Aucun script ne supprime ni ne réinitialise
 de données existantes.
 

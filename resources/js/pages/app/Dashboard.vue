@@ -56,7 +56,9 @@ const icons: Record<string, typeof Database> = { database: Database, redis: Serv
                         <CardTitle class="text-sm font-medium">Établissements accessibles</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <p class="text-3xl font-semibold">{{ props.counts.establishments }}</p>
+                        <p class="font-display text-4xl font-extrabold text-brand-night tabular-nums">
+                            {{ props.counts.establishments }}
+                        </p>
                         <p class="text-xs text-muted-foreground">
                             dont {{ props.counts.activeEstablishments }} actif(s)
                         </p>
@@ -68,7 +70,9 @@ const icons: Record<string, typeof Database> = { database: Database, redis: Serv
                         <CardTitle class="text-sm font-medium">Collaborateurs actifs</CardTitle>
                     </CardHeader>
                     <CardContent
-                        ><p class="text-3xl font-semibold">{{ props.counts.members }}</p></CardContent
+                        ><p class="font-display text-4xl font-extrabold text-brand-night tabular-nums">
+                            {{ props.counts.members }}
+                        </p></CardContent
                     >
                 </Card>
                 <Card v-if="props.counts.pendingInvitations !== null" data-testid="count-invitations">
@@ -77,7 +81,9 @@ const icons: Record<string, typeof Database> = { database: Database, redis: Serv
                         <CardTitle class="text-sm font-medium">Invitations en attente</CardTitle>
                     </CardHeader>
                     <CardContent
-                        ><p class="text-3xl font-semibold">{{ props.counts.pendingInvitations }}</p></CardContent
+                        ><p class="font-display text-4xl font-extrabold text-brand-night tabular-nums">
+                            {{ props.counts.pendingInvitations }}
+                        </p></CardContent
                     >
                 </Card>
             </div>

@@ -1,4 +1,4 @@
-# Environnement de développement RestoGest.
+# Environnement de développement NABA RESTO.
 #   make up            → PostgreSQL + Redis uniquement (application lancée en local)
 #   docker compose up  → pile complète (app + vite + postgres + redis)
 # Identifiants de développement uniquement : ne jamais les réutiliser en production.

@@ -37,12 +37,12 @@ final class InvitationNotification extends Notification implements ShouldQueue
         $inviter = $invitation->inviter->name ?? 'Un administrateur';
 
         return (new MailMessage)
-            ->subject("Invitation à rejoindre {$invitation->organization->name} sur RestoGest")
+            ->subject("Invitation à rejoindre {$invitation->organization->name} sur NABA RESTO")
             ->greeting('Bonjour,')
             ->line("{$inviter} vous invite à rejoindre « {$invitation->organization->name} » en tant que {$invitation->role->name}.")
             ->action("Accepter l'invitation", route('invitations.show', ['token' => $this->token]))
             ->line('Cette invitation expire le '.$invitation->expires_at->utc()->format('d/m/Y à H:i').' (UTC).')
             ->line('Si vous ne connaissez pas cette organisation, ignorez ce message.')
-            ->salutation("L'équipe RestoGest");
+            ->salutation("L'équipe NABA RESTO");
     }
 }

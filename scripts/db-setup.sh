@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Crée (si absents) le rôle et les bases PostgreSQL locales de RestoGest :
+# Crée (si absents) le rôle et les bases PostgreSQL locales de NABA RESTO :
 #   - restogest       (développement)
 #   - restogest_test  (tests automatisés, réinitialisée par les tests)
 # Idempotent : ne supprime jamais de données.

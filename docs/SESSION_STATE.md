@@ -2,14 +2,16 @@
 
 > À lire au démarrage de chaque session, juste après CLAUDE.md. Mis à jour à chaque lot.
 
-- **Mis à jour** : 2026-12-15 (Europe/Paris)
+- **Mis à jour** : 2026-12-16 (Europe/Paris)
 - **Branche** : `main`, suivie de `origin/main`, tout est poussé
 - **Dernier commit de code vérifié par la CI** : `a006ca5` — CI entièrement verte
   (https://github.com/warrzy/restogest/actions/runs/49570683829)
 - **Phase 0** : validée (`d3231e4`). **Phase 1** : validée (commit
   `feat: phase 1 validée`, documentation seule par-dessus `a006ca5`)
-- **Phase suivante** : 2 — Restaurants + Catalog (non commencée, attend une
-  instruction de l'utilisateur)
+- **2026-12-16** : supervision planifiée abandonnée (tâche désactivée, plus de
+  verrous). Lot P2-1 : renommage NABA RESTO + refonte + page d'accueil.
+- **Ensuite** (sans attendre de confirmation) : P1 workflow de déploiement
+  préprod (secrets à fournir par l'utilisateur), P3 super administration.
 
 ## Environnement local de l'agent
 

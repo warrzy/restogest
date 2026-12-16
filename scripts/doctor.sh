@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Diagnostic de l'environnement RestoGest.
+# Diagnostic de l'environnement NABA RESTO.
 # Code de sortie : 0 si aucun problème bloquant, 1 sinon (les avertissements ne bloquent pas).
 set -uo pipefail
 

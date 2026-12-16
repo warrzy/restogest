@@ -1,23 +1,19 @@
-# CLAUDE.md — Instructions permanentes du projet RestoGest
+# CLAUDE.md — Instructions permanentes du projet NABA RESTO
 
-RestoGest est un SaaS de gestion de restaurants (marché francophone et
+NABA RESTO (éditeur : ECOM TOUCH ; dépôt `warrzy/restogest`) est un SaaS de gestion de restaurants (marché francophone et
 ouest-africain). Monolithe modulaire Laravel + Vue 3/Inertia, PostgreSQL
 partagé multi-tenant, Redis. Interface et documentation en français.
 
 ## 1. Démarrage de chaque session (obligatoire)
 
-1. Lire ce fichier, puis **`docs/AUTONOMOUS_TASKS.md`** (activité de l'agent
-   principal, verrous partagés avec l'automatisation de supervision), puis
-   **`docs/SESSION_STATE.md`** (état de reprise : dernier
+1. Lire ce fichier, puis **`docs/SESSION_STATE.md`** (état de reprise : dernier
    commit, tâches, erreurs et solutions déjà essayées, prochaine commande),
    puis `docs/PROGRESS.md` (phase, tâches, blocages, prochaine action).
 2. Consulter selon le besoin : `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`,
    `docs/KNOWN_ISSUES.md`, `docs/BUSINESS_RULES.md`, `docs/TESTING.md`.
 3. `git status`, `git log --oneline -15` : identifier le travail existant.
 4. `make doctor` : vérifier l'environnement (services, dépendances, .env).
-5. Agent principal : passer sa ligne à « actif jusqu'à <date> » dans
-   `docs/AUTONOMOUS_TASKS.md` avant de modifier le dépôt, « inactif » à la fin.
-6. Reprendre à la « Prochaine action » de `docs/PROGRESS.md`. Ne jamais
+5. Reprendre à la « Prochaine action » de `docs/PROGRESS.md`. Ne jamais
    réinitialiser le projet ni écraser un travail existant sans justification écrite.
 
 ## 2. Autonomie
@@ -132,7 +128,10 @@ Les commandes renvoient un code d'échec en cas d'erreur réelle.
 - Les tests utilisent exclusivement une base dont le nom finit par `_test`
   (garde-fou dans `tests/TestCase.php`). Aucune réinitialisation destructive
   sur une base pouvant contenir des données réelles.
-- Pas de déploiement en production, pas de push forcé.
+- Pas de déploiement en production commerciale, pas de push forcé.
+- Préproduction : déploiements sérialisés (groupe de concurrence GitHub Actions
+  `deploy-preprod` + verrou `flock` sur le VPS) ; ne jamais toucher aux autres
+  applications du VPS partagé.
 
 ## 9. Commits et sauvegarde
 

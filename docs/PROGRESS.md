@@ -5,7 +5,19 @@
 **Phase 0 — VALIDÉE (2026-12-15).** **Phase 1 — Identité et multi-tenant :
 VALIDÉE (2026-12-15)**, CI verte sur `a006ca5`
 (https://github.com/warrzy/restogest/actions/runs/49570683829).
-Phase 2 non commencée. Reprise : `docs/SESSION_STATE.md`.
+Priorités P0–P9 (voir `docs/ROADMAP.md`). **P2 (marque et refonte) : lot 1
+livré le 2026-12-16** — renommage NABA RESTO (éditeur ECOM TOUCH), identité
+visuelle, page d'accueil commerciale. Reprise : `docs/SESSION_STATE.md`.
+
+## Lot P2-1 (2026-12-16) — tests réellement exécutés
+
+`make report` : 13 vérifications réussies, 0 échec, 1 non exécutée (audit
+Composer, réseau ; couvert par la CI). Pest 82/82, Vitest 11/11, Playwright
+26/26 (desktop, tablette, mobile). Captures : accueil ordinateur et mobile,
+connexion, tableau de bord, 404.
+
+Prochaine action : P1 (workflow de déploiement préprod sérialisé, prêt à
+recevoir les secrets) puis P3 (super administration plateforme).
 
 ## Critères de validation de la phase 1
 
@@ -74,9 +86,7 @@ Phase 2 non commencée. Reprise : `docs/SESSION_STATE.md`.
 
 ## Restant
 
-1. Versionner `composer.lock` (artefact de l'exécution 49507064613).
-2. Exécution CI de contrôle avec le lock, commit de validation.
-3. Phase 1 selon `docs/PHASE1_SPEC.md`.
+Voir `docs/ROADMAP.md` (P1 à P9).
 
 ## Blocages
 

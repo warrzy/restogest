@@ -2,7 +2,7 @@
 
 Fusion (2026-12-16) des phases techniques initiales et des priorités P0 à P9
 de la mission de supervision. Nom commercial retenu : **NABA RESTO**
-(renommage à réaliser : tâche T-007 de `docs/AUTONOMOUS_TASKS.md`).
+(renommage effectué le 2026-12-16).
 
 | Priorité | Contenu | Phases d'origine | Statut |
 | --- | --- | --- | --- |

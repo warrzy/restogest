@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'RestoGest'),
+    'name' => env('APP_NAME', 'NABA RESTO'),
 
     /*
     | Version applicative affichée et partagée avec le frontend.

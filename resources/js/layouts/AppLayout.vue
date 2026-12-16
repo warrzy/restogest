@@ -64,7 +64,7 @@ const crumbs = computed<Breadcrumb[]>(() => [{ label: 'Accueil', href: '/app' },
 
         <!-- Navigation latérale rétractable (ordinateur) -->
         <aside
-            class="fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-sidebar-border bg-sidebar transition-[width] lg:flex"
+            class="fixed inset-y-0 left-0 z-30 hidden flex-col bg-sidebar transition-[width] lg:flex"
             :class="collapsed ? 'w-18' : 'w-sidebar'"
             data-testid="sidebar"
             :data-collapsed="collapsed"
@@ -73,8 +73,8 @@ const crumbs = computed<Breadcrumb[]>(() => [{ label: 'Accueil', href: '/app' },
                 class="flex h-topbar shrink-0 items-center border-b border-sidebar-border"
                 :class="collapsed ? 'justify-center' : 'px-5'"
             >
-                <Link href="/app" aria-label="RestoGest — tableau de bord">
-                    <AppLogo :show-name="!collapsed" />
+                <Link href="/app" aria-label="NABA RESTO — tableau de bord">
+                    <AppLogo :show-name="!collapsed" tone="dark" />
                 </Link>
             </div>
             <div class="border-b border-sidebar-border p-2">
@@ -86,7 +86,7 @@ const crumbs = computed<Breadcrumb[]>(() => [{ label: 'Accueil', href: '/app' },
             <div class="border-t border-sidebar-border p-2">
                 <Button
                     variant="ghost"
-                    class="w-full"
+                    class="w-full text-sidebar-foreground hover:bg-sidebar-hover hover:text-white"
                     :class="collapsed ? 'justify-center px-0' : 'justify-start'"
                     data-testid="toggle-sidebar"
                     :aria-label="collapsed ? 'Déplier la navigation' : 'Replier la navigation'"
@@ -100,10 +100,13 @@ const crumbs = computed<Breadcrumb[]>(() => [{ label: 'Accueil', href: '/app' },
 
         <!-- Navigation latérale (tablette et mobile) -->
         <Sheet v-model:open="mobileNavOpen">
-            <SheetContent side="left" class="w-[85vw] max-w-sidebar gap-0 overflow-y-auto bg-sidebar p-0">
+            <SheetContent
+                side="left"
+                class="w-[85vw] max-w-sidebar gap-0 overflow-y-auto border-0 bg-sidebar p-0 text-sidebar-foreground"
+            >
                 <SheetHeader class="h-topbar justify-center border-b border-sidebar-border px-5">
-                    <SheetTitle><AppLogo /></SheetTitle>
-                    <SheetDescription class="sr-only">Menu de navigation de RestoGest</SheetDescription>
+                    <SheetTitle><AppLogo tone="dark" /></SheetTitle>
+                    <SheetDescription class="sr-only">Menu de navigation de NABA RESTO</SheetDescription>
                 </SheetHeader>
                 <div class="border-b border-sidebar-border p-2">
                     <OrganizationSwitcher />
@@ -170,7 +173,7 @@ const crumbs = computed<Breadcrumb[]>(() => [{ label: 'Accueil', href: '/app' },
 
             <main id="contenu" class="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
                 <h1
-                    class="sr-only md:not-sr-only md:mb-6 md:block md:text-2xl md:font-semibold md:tracking-tight"
+                    class="sr-only md:not-sr-only md:mb-6 md:block md:font-display md:text-3xl md:font-bold md:tracking-tight md:text-brand-night"
                     data-testid="page-title"
                 >
                     {{ props.title }}

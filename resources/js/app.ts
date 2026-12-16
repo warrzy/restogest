@@ -4,7 +4,7 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 
-const appName = import.meta.env.VITE_APP_NAME || 'RestoGest';
+const appName = import.meta.env.VITE_APP_NAME || 'NABA RESTO';
 
 const pages = import.meta.glob<DefineComponent>('./pages/**/*.vue');
 

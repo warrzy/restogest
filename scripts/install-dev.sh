@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installation reproductible de l'environnement de développement RestoGest
+# Installation reproductible de l'environnement de développement NABA RESTO
 # sur un VPS Ubuntu 24.04. Idempotent : peut être relancé sans risque ;
 # ne supprime ni ne réinitialise aucune donnée existante.
 #
@@ -31,7 +31,7 @@ install -d -m 755 /etc/restogest
 # --- Configuration persistante -----------------------------------------------
 if [ ! -f "$RESTOGEST_CONF" ]; then
     cat >"$RESTOGEST_CONF" <<EOF
-# Configuration RestoGest (environnement de développement VPS).
+# Configuration NABA RESTO (environnement de développement VPS).
 RG_USER=$RG_USER
 RG_DIR=$RG_DIR
 RG_REPO=$RG_REPO
@@ -51,7 +51,7 @@ fi
 if [ ! -f "$RG_SECRETS" ]; then
     umask 077
     {
-        echo "# Secrets RestoGest — générés le $(date -Iseconds). Ne pas versionner."
+        echo "# Secrets NABA RESTO — générés le $(date -Iseconds). Ne pas versionner."
         echo "RG_DB_PASSWORD=$(openssl rand -hex 24)"
         echo "RG_REDIS_PASSWORD=$(openssl rand -hex 24)"
     } >"$RG_SECRETS"
@@ -160,7 +160,7 @@ if has_step redis; then
     conf=/etc/redis/restogest.conf
     umask 027
     cat >"$conf.new" <<EOF
-# Instance Redis dédiée à RestoGest (générée par install-dev.sh).
+# Instance Redis dédiée à NABA RESTO (générée par install-dev.sh).
 bind 127.0.0.1 -::1
 port ${RG_REDIS_PORT}
 protected-mode yes
@@ -177,7 +177,7 @@ EOF
     if ! cmp -s "$conf.new" "$conf" 2>/dev/null; then mv "$conf.new" "$conf"; else rm -f "$conf.new"; fi
     cat >/etc/systemd/system/restogest-redis.service <<EOF
 [Unit]
-Description=Redis dédié à RestoGest
+Description=Redis dédié à NABA RESTO
 After=network.target
 
 [Service]
@@ -253,7 +253,7 @@ ProtectSystem=full
 PrivateTmp=true"
     cat >/etc/systemd/system/restogest-web.service <<EOF
 [Unit]
-Description=RestoGest — serveur de développement (127.0.0.1:${RG_APP_PORT})
+Description=NABA RESTO — serveur de développement (127.0.0.1:${RG_APP_PORT})
 After=network.target postgresql.service restogest-redis.service
 
 [Service]
@@ -265,7 +265,7 @@ WantedBy=multi-user.target
 EOF
     cat >/etc/systemd/system/restogest-queue.service <<EOF
 [Unit]
-Description=RestoGest — file d'attente
+Description=NABA RESTO — file d'attente
 After=network.target postgresql.service restogest-redis.service
 
 [Service]

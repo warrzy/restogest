@@ -1,4 +1,4 @@
-# RestoGest
+# NABA RESTO
 
 Logiciel SaaS de gestion de restaurants pour le marché francophone et
 ouest-africain : caisse, salle, cuisine, stocks, paiements (espèces, carte,

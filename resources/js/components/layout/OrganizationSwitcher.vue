@@ -27,7 +27,7 @@ function switchTo(ulid: string): void {
 <template>
     <DropdownMenuRoot v-if="tenant">
         <DropdownMenuTrigger
-            class="flex min-h-touch w-full items-center gap-3 rounded-md px-2 text-left hover:bg-muted"
+            class="flex min-h-touch w-full items-center gap-3 rounded-md px-2 text-left hover:bg-sidebar-hover"
             data-testid="organization-switcher"
             :aria-label="`Organisation active : ${tenant.organization.name}`"
         >
@@ -43,10 +43,12 @@ function switchTo(ulid: string): void {
                 <Building v-else class="size-5" aria-hidden="true" />
             </span>
             <span v-if="!collapsed" class="flex min-w-0 flex-1 flex-col">
-                <span class="truncate text-sm font-semibold text-foreground">{{ tenant.organization.name }}</span>
-                <span class="truncate text-xs text-muted-foreground">{{ tenant.role.name }}</span>
+                <span class="truncate text-sm font-semibold text-sidebar-foreground">{{
+                    tenant.organization.name
+                }}</span>
+                <span class="truncate text-xs text-sidebar-muted">{{ tenant.role.name }}</span>
             </span>
-            <ChevronsUpDown v-if="!collapsed" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <ChevronsUpDown v-if="!collapsed" class="size-4 shrink-0 text-sidebar-muted" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
             <DropdownMenuContent

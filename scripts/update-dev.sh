@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Met à jour l'environnement de développement RestoGest sur le VPS :
+# Met à jour l'environnement de développement NABA RESTO sur le VPS :
 # récupération Git en avance rapide uniquement, dépendances, build, migrations
 # (jamais de migrate:fresh), redémarrage des services.
 #

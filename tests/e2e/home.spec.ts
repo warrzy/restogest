@@ -3,17 +3,18 @@ import { expect, test } from '@playwright/test';
 import { expectNoHorizontalOverflow, trackErrors } from './support';
 
 test.describe("Page d'accueil", () => {
-    test('se charge sans erreur et présente RestoGest', async ({ page }) => {
+    test('se charge sans erreur et présente NABA RESTO', async ({ page }) => {
         const errors = trackErrors(page);
         const failed: string[] = [];
         page.on('response', (r) => r.status() >= 400 && failed.push(`${r.status()} ${r.url()}`));
 
         const response = await page.goto('/');
         expect(response?.status()).toBe(200);
-        await expect(page).toHaveTitle(/RestoGest/);
+        await expect(page).toHaveTitle(/NABA RESTO/);
         await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-        await expect(page.getByTestId('hero-title')).toContainText('simple et fiable');
-        await expect(page.getByTestId('features').locator('li')).toHaveCount(4);
+        await expect(page.getByTestId('hero-title')).toContainText('tout votre service');
+        await expect(page.getByTestId('features').locator('li')).toHaveCount(10);
+        await expect(page.getByTestId('ticket-total')).toHaveText('11 000 F');
         await expectNoHorizontalOverflow(page);
         await page.reload();
         await expect(page.getByTestId('hero-title')).toBeVisible();
@@ -21,9 +22,14 @@ test.describe("Page d'accueil", () => {
         expect(errors).toEqual([]);
     });
 
-    test("l'espace de gestion exige une connexion", async ({ page }) => {
+    test("l'appel à l'action mène à l'inscription", async ({ page }) => {
         await page.goto('/');
         await page.getByTestId('cta-primary').click();
+        await expect(page).toHaveURL(/\/inscription$/);
+    });
+
+    test("l'espace de gestion exige une connexion", async ({ page }) => {
+        await page.goto('/app');
         await expect(page).toHaveURL(/\/connexion$/);
         await expect(page.getByTestId('page-title')).toHaveText('Connexion');
     });

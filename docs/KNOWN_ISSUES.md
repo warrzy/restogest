@@ -61,3 +61,21 @@ base (`users.deactivated_at`) ; elle est appliquée immédiatement par
 `resources/views/errors/*.blade.php` sont autonomes (sans Vite, pour rester
 affichables même si le build manque) et reprennent en dur les valeurs des
 jetons de couleur.
+
+## KI-010 — Préproduction non joignable depuis l'agent (2026-12-16)
+
+- Catégorie : restriction réseau / accès.
+- Constat : `preprod.restogestpro.com` ne se résout pas dans l'environnement de
+  l'agent ; aucun identifiant SSH vers 147.79.118.212.
+- Contournement : déploiement par GitHub Actions (`deploy-preprod.yml`), inactif
+  tant que les secrets `PREPROD_SSH_*` et l'enregistrement DNS ne sont pas
+  fournis (voir `docs/DEPLOYMENT.md`).
+
+## KI-011 — Avis de sécurité Symfony du 2026-12-16 (résolu)
+
+- La CI (`composer audit`) a signalé des avis sur `symfony/http-kernel` et
+  `symfony/mailer` 7.4.26 (sévérité jusqu'à haute).
+- Résolu : `composer-update.yml` (résolution dans GitHub Actions) → Symfony
+  7.4.27, intégré en avance rapide (`fb49c40`), Pest 82/82 en local.
+- Attention : un commit portant `[skip ci]` ne déclenche pas la CI ; toujours
+  pousser ensuite un commit sans ce marqueur pour la faire tourner.

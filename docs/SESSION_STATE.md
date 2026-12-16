@@ -10,8 +10,10 @@
   `feat: phase 1 validée`, documentation seule par-dessus `a006ca5`)
 - **2026-12-16** : supervision planifiée abandonnée (tâche désactivée, plus de
   verrous). Lot P2-1 : renommage NABA RESTO + refonte + page d'accueil.
-- **Ensuite** (sans attendre de confirmation) : P1 workflow de déploiement
-  préprod (secrets à fournir par l'utilisateur), P3 super administration.
+- P1 préparé : `deploy-preprod.yml` + `scripts/deploy-preprod.sh` (flock),
+  en attente des secrets et du DNS (KI-010, `docs/DEPLOYMENT.md`).
+- Dépendances : Symfony 7.4.27 (KI-011) via `composer-update.yml`.
+- **Ensuite** : P3 super administration plateforme (spécification puis code).
 
 ## Environnement local de l'agent
 

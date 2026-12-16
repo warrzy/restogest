@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-import { demoAccount, expectNoHorizontalOverflow, login, loginPlatformAdmin, trackErrors } from './support';
+import {
+    completeOnboarding,
+    demoAccount,
+    expectNoHorizontalOverflow,
+    login,
+    loginPlatformAdmin,
+    register,
+    trackErrors,
+} from './support';
 
 // Le compte administrateur est partagé : parcours exécutés en série (2FA activée une seule fois).
 test.describe.configure({ mode: 'serial' });
@@ -37,23 +45,25 @@ test('P3-01 · 2FA obligatoire, tableau de bord réel, recherche et état techni
 });
 
 test("P3-02 · suspension et réactivation d'une entreprise, effet sur le restaurateur", async ({ page, browser }) => {
+    // Organisation dédiée au test (créée par le parcours d'inscription réel) : aucune
+    // interférence avec les comptes de démonstration utilisés par d'autres parcours.
+    const ownerContext = await browser.newContext();
+    const owner = await ownerContext.newPage();
+    const name = `Maquis Suspension ${Date.now()}`;
+    await register(owner, 'Ali');
+    await completeOnboarding(owner, name, `${name} Centre`);
+
     await loginPlatformAdmin(page, secret);
-    await page.goto('/super-admin/entreprises?q=Baobab');
-    await page.getByRole('link', { name: 'Le Baobab' }).click();
+    await page.goto(`/super-admin/entreprises?q=${encodeURIComponent(name)}`);
+    await page.getByRole('link', { name }).first().click();
     await page.getByTestId('suspend-organization-trigger').click();
     await page.getByTestId('suspend-organization').locator('textarea').fill('Contrôle de démonstration');
     await page.getByTestId('suspend-organization').getByRole('button', { name: 'Suspendre' }).click();
     await expect(page.getByTestId('flash-success')).toContainText('suspendue');
 
-    const ownerContext = await browser.newContext();
-    const owner = await ownerContext.newPage();
-    const account = demoAccount('proprietaire.baobab');
-    await owner.goto('/connexion');
-    await owner.locator('#email').fill(account.email);
-    await owner.locator('#password').fill(account.password);
-    await owner.getByTestId('login-submit').click();
+    await owner.goto('/app');
     await expect(owner).toHaveURL(/\/organisation-suspendue$/);
-    await expect(owner.getByTestId('suspended-organizations')).toContainText('Le Baobab');
+    await expect(owner.getByTestId('suspended-organizations')).toContainText(name);
 
     await page.getByTestId('reactivate-organization').click();
     await expect(page.getByTestId('flash-success')).toContainText('réactivée');

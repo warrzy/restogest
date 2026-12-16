@@ -6,14 +6,18 @@ partagé multi-tenant, Redis. Interface et documentation en français.
 
 ## 1. Démarrage de chaque session (obligatoire)
 
-1. Lire ce fichier, puis **`docs/SESSION_STATE.md`** (état de reprise : dernier
+1. Lire ce fichier, puis **`docs/AUTONOMOUS_TASKS.md`** (activité de l'agent
+   principal, verrous partagés avec l'automatisation de supervision), puis
+   **`docs/SESSION_STATE.md`** (état de reprise : dernier
    commit, tâches, erreurs et solutions déjà essayées, prochaine commande),
    puis `docs/PROGRESS.md` (phase, tâches, blocages, prochaine action).
 2. Consulter selon le besoin : `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`,
    `docs/KNOWN_ISSUES.md`, `docs/BUSINESS_RULES.md`, `docs/TESTING.md`.
 3. `git status`, `git log --oneline -15` : identifier le travail existant.
 4. `make doctor` : vérifier l'environnement (services, dépendances, .env).
-5. Reprendre à la « Prochaine action » de `docs/PROGRESS.md`. Ne jamais
+5. Agent principal : passer sa ligne à « actif jusqu'à <date> » dans
+   `docs/AUTONOMOUS_TASKS.md` avant de modifier le dépôt, « inactif » à la fin.
+6. Reprendre à la « Prochaine action » de `docs/PROGRESS.md`. Ne jamais
    réinitialiser le projet ni écraser un travail existant sans justification écrite.
 
 ## 2. Autonomie

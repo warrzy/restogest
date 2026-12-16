@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Tenancy\Actions;
 
 use App\Domain\Audit\Actions\RecordAudit;
+use App\Domain\Billing\Actions\StartDefaultSubscription;
 use App\Domain\Identity\Enums\RoleKey;
 use App\Domain\Identity\Models\Membership;
 use App\Domain\Identity\Models\Role;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
  */
 final readonly class CreateOrganization
 {
-    public function __construct(private RecordAudit $audit) {}
+    public function __construct(private RecordAudit $audit, private StartDefaultSubscription $startSubscription) {}
 
     /**
      * @param  array<string, mixed>  $organization
@@ -71,6 +72,7 @@ final readonly class CreateOrganization
 
             $this->audit->handle('organization.created', $owner, $org->id, $org);
             $this->audit->handle('establishment.created', $owner, $org->id, $est, [], $est->id);
+            $this->startSubscription->handle($org, $owner);
 
             return [$org, $est];
         });

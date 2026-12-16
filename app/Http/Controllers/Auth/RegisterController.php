@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Identity\Models\Invitation;
+use App\Domain\Platform\Settings\PlatformSettings;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\InternationalPhone;
@@ -22,9 +23,12 @@ use Inertia\Response;
 /** Étape 1 du parcours : création du compte. */
 final class RegisterController extends Controller
 {
-    public function create(Request $request): Response
+    public function create(Request $request): Response|RedirectResponse
     {
         $invitation = $this->pendingInvitation($request);
+        if ($invitation === null && ! $this->registrationOpen()) {
+            return redirect()->route('login')->with('error', 'Les inscriptions sont momentanément fermées. Contactez l\'équipe NABA RESTO.');
+        }
 
         return Inertia::render('auth/Register', [
             'invitedEmail' => $invitation?->email,
@@ -35,6 +39,9 @@ final class RegisterController extends Controller
 
     public function store(Request $request, RecordAudit $audit): RedirectResponse
     {
+        if ($this->pendingInvitation($request) === null && ! $this->registrationOpen()) {
+            return redirect()->route('login')->with('error', 'Les inscriptions sont momentanément fermées. Contactez l\'équipe NABA RESTO.');
+        }
         $request->merge([
             'email' => Str::lower(trim((string) $request->input('email'))),
             'phone' => InternationalPhone::normalize($request->string('phone')->value()),
@@ -80,5 +87,11 @@ final class RegisterController extends Controller
         }
 
         return Invitation::query()->with('organization')->pending()->where('token_hash', Invitation::hashToken($token))->first();
+    }
+
+    /** Inscriptions libres (paramètre de la plateforme) ; une invitation reste toujours acceptable. */
+    private function registrationOpen(): bool
+    {
+        return (bool) app(PlatformSettings::class)->get('registration', 'open', true);
     }
 }

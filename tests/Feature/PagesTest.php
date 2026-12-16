@@ -16,17 +16,17 @@ it('affiche la page d’accueil publique via Inertia', function (): void {
         );
 });
 
-it('affiche le tableau de bord avec l’état des services pour un membre', function (): void {
+it('affiche le tableau de bord restaurateur avec l’offre et les quotas, sans informations techniques', function (): void {
     $t = tenant();
 
     $this->actingAs($t['owner'])->get('/app')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('app/Dashboard')
-            ->where('system.healthy', true)
-            ->has('system.checks', 2)
-            ->where('system.checks.0.key', 'database')
-            ->where('system.checks.1.key', 'redis')
+            ->missing('system')
+            ->has('plan.quotas', 4)
+            ->where('plan.quotas.0.key', 'establishments')
+            ->where('plan.quotas.0.usage', 2)
             ->where('counts.establishments', 2)
         );
 });

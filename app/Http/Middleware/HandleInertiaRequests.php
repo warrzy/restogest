@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Domain\Identity\Models\Invitation;
 use App\Domain\Identity\Models\Membership;
+use App\Domain\Platform\PlatformMetrics;
 use App\Domain\Tenancy\Models\Establishment;
 use App\Domain\Tenancy\TenantContext;
 use App\Models\User;
@@ -50,8 +51,12 @@ final class HandleInertiaRequests extends Middleware
                     'initials' => $user->initials(),
                     'avatar_url' => $user->avatar_path !== null ? route('media.avatar', ['user' => $user->ulid, 'v' => md5($user->avatar_path)]) : null,
                     'email_verified' => $user->hasVerifiedEmail(),
+                    'is_platform_admin' => $user->isActivePlatformAdmin(),
                 ],
             ],
+            'platform' => fn (): ?array => $user !== null && $user->isActivePlatformAdmin() && $request->routeIs('super-admin.*') && ! $request->routeIs('super-admin.2fa.setup', 'super-admin.2fa.challenge')
+                ? ['notifications' => app(PlatformMetrics::class)->notifications(), 'has_app' => $user->memberships()->active()->exists()]
+                : null,
             'tenant' => fn (): ?array => $user === null || ! $context->isResolved() ? null : $this->tenant($user, $context),
             'invitations' => fn (): array => $user === null || ! $user->hasVerifiedEmail() ? [] : Invitation::query()
                 ->with(['organization:id,name', 'role:id,name'])

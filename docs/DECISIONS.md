@@ -145,3 +145,54 @@ par compte reste active partout et est testée par Pest.
   principal, séparation explicite « disponible / en préparation » pour ne rien
   promettre d'inexistant, mention « sans certification fiscale à ce jour ».
 - Conséquences : jetons ajoutés dans `app.css` (voir `DESIGN_SYSTEM.md`).
+
+## ADR-026 — Super administration séparée, 2FA TOTP interne (2026-12-16)
+
+- L'espace `/super-admin` a sa propre identité visuelle (indigo nuit et or).
+  Il est réservé à `users.is_platform_admin`, et la double authentification
+  y est obligatoire.
+- La TOTP (RFC 6238) est implémentée dans `App\Support\Security\Totp`, car
+  aucun paquet n'est installable sans Packagist. Elle est testée sur les
+  vecteurs officiels de la RFC. Le QR code est généré dans le navigateur
+  (paquet npm `qrcode`).
+- Un administrateur de plateforme n'a aucun accès implicite aux données d'une
+  organisation. Il ne voit le détail qu'avec un accès support temporaire,
+  motivé, limité à 2 h et journalisé.
+
+## ADR-027 — Offres versionnées, contrats figés (2026-12-16)
+
+- Un abonnement copie les conditions de l'offre (`subscriptions.terms`,
+  jsonb). Modifier une offre incrémente sa version sans toucher aux contrats
+  en cours. Appliquer la nouvelle version à un contrat est une action
+  explicite et journalisée.
+- Aucun tarif n'est fixé : les quatre offres de démonstration ont des prix
+  `null`.
+- Quotas : rien n'est jamais supprimé lors d'une réduction. Seules les
+  créations sont bloquées (`QuotaGuard`, côté serveur).
+- Aucun paiement réel : un renouvellement est un enregistrement administratif.
+
+## ADR-028 — CMS par document JSON versionné (2026-12-16)
+
+- `site_revisions` garantit un seul brouillon et une seule version publiée
+  (index uniques partiels). Les versions précédentes sont archivées et
+  restaurables.
+- Source unique des tarifs : le site lit directement les offres. Le CMS ne
+  stocke aucun prix.
+- Témoignages : l'attestation d'authenticité est obligatoire. Les liens sont
+  filtrés (pas de `javascript:`). Les pages libres sont en texte brut.
+
+## ADR-029 — Paramètres de plateforme et SMTP administrés (2026-12-16)
+
+- `platform_settings` stocke les paramètres par groupe (jsonb), avec les
+  secrets chiffrés (`encrypted:array`). Les secrets ne sont jamais renvoyés à
+  l'interface.
+- SMTP Hostinger : `smtps` (TLS implicite) sur le port 465. Le mode sandbox
+  est activé par défaut : les messages passent par le transport `devbox` et
+  sont journalisés dans `mail_logs`. Le mailer est configuré au démarrage
+  (`PlatformMailConfigurator`), sauf en environnement de test.
+- Le mode maintenance repose sur le middleware `PlatformMaintenance`,
+  réversible depuis l'interface. La connexion, la 2FA, `/super-admin` et
+  `/health` restent accessibles.
+- Les contrôleurs du super admin valident leurs formulaires en ligne
+  (`$request->validate`) pour rester concis. Les règles métier restent dans
+  les services de domaine.

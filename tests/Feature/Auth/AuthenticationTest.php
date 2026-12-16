@@ -62,7 +62,8 @@ it('connecte, maintient la session (se souvenir de moi) et déconnecte', functio
     $user = User::factory()->create(['password' => 'motdepasse1']);
 
     $response = $this->post('/connexion', ['email' => strtoupper($user->email), 'password' => 'motdepasse1', 'remember' => true]);
-    $response->assertRedirect(route('app.dashboard'));
+    // Sans organisation, l'unique destination possible est la création d'organisation.
+    $response->assertRedirect(route('onboarding.show'));
     $this->assertAuthenticatedAs($user);
     expect(collect($response->headers->getCookies())->contains(
         fn ($cookie): bool => str_starts_with($cookie->getName(), 'remember_web_'),
@@ -125,4 +126,12 @@ it('renvoie vers la connexion avec un message clair quand la session a expiré',
     expect($rendered->getStatusCode())->toBe(302)
         ->and($rendered->headers->get('Location'))->toBe(route('login'))
         ->and(app('session.store')->get('error'))->toBe('Votre session a expiré. Veuillez vous reconnecter.');
+});
+
+it('dirige un membre d\'organisation vers l\'espace de gestion après connexion', function (): void {
+    $t = tenant();
+    $t['owner']->forceFill(['password' => 'motdepasse1'])->save();
+
+    $this->post('/connexion', ['email' => $t['owner']->email, 'password' => 'motdepasse1'])
+        ->assertRedirect(route('app.dashboard'));
 });

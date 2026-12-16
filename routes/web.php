@@ -16,9 +16,13 @@ use App\Http\Controllers\Dev\MailboxController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SpaceController;
+use App\Http\Controllers\SuperAdmin as SA;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('/pages/{slug}', [SiteController::class, 'page'])->where('slug', '[a-z0-9-]+')->name('site.page');
 Route::get('/health', HealthController::class)->name('health');
 
 // --- Invités -------------------------------------------------------------------
@@ -51,6 +55,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/onboarding/etape/{step}', [OnboardingController::class, 'saveStep'])->whereNumber('step')->name('onboarding.step');
     Route::post('/onboarding/terminer', [OnboardingController::class, 'complete'])->name('onboarding.complete');
     Route::post('/onboarding/abandonner', [OnboardingController::class, 'cancel'])->name('onboarding.cancel');
+
+    Route::get('/espaces', [SpaceController::class, 'index'])->name('spaces.index');
+    Route::get('/organisation-suspendue', [SpaceController::class, 'suspended'])->name('account.suspended');
 
     Route::get('/medias/avatars/{user}', [ProfileController::class, 'avatar'])->name('media.avatar');
     Route::get('/medias/organisations/{organization}/logo', [OrganizationController::class, 'logo'])->name('media.organization-logo');
@@ -102,6 +109,72 @@ Route::middleware(['auth', 'tenant'])->prefix('app')->name('app.')->group(functi
     Route::post('/collaborateurs/invitations/{invitation}/annuler', [MemberController::class, 'revokeInvitation'])->name('invitations.revoke');
 
     Route::get('/roles', [MemberController::class, 'roles'])->name('roles.index');
+});
+
+// --- Super administration de la plateforme -----------------------------------------
+Route::middleware(['auth', 'platform:setup'])->prefix('super-admin')->name('super-admin.')->group(function (): void {
+    Route::get('/securite/2fa', [SA\TwoFactorController::class, 'setup'])->name('2fa.setup');
+    Route::post('/securite/2fa', [SA\TwoFactorController::class, 'confirm'])->middleware('throttle:two-factor')->name('2fa.confirm');
+    Route::get('/2fa', [SA\TwoFactorController::class, 'challenge'])->name('2fa.challenge');
+    Route::post('/2fa', [SA\TwoFactorController::class, 'verify'])->middleware('throttle:two-factor')->name('2fa.verify');
+});
+
+Route::middleware(['auth', 'platform'])->prefix('super-admin')->name('super-admin.')->group(function (): void {
+    Route::get('/', SA\DashboardController::class)->name('dashboard');
+    Route::get('/recherche', [SA\DashboardController::class, 'search'])->name('search');
+    Route::get('/securite/codes-de-secours', [SA\TwoFactorController::class, 'recovery'])->name('2fa.recovery');
+    Route::post('/securite/codes-de-secours', [SA\TwoFactorController::class, 'regenerate'])->name('2fa.regenerate');
+
+    Route::get('/entreprises', [SA\OrganizationController::class, 'index'])->name('organizations.index');
+    Route::get('/entreprises/export', [SA\OrganizationController::class, 'export'])->name('organizations.export');
+    Route::get('/entreprises/{organization}', [SA\OrganizationController::class, 'show'])->name('organizations.show');
+    Route::post('/entreprises/{organization}/suspendre', [SA\OrganizationController::class, 'suspend'])->name('organizations.suspend');
+    Route::post('/entreprises/{organization}/reactiver', [SA\OrganizationController::class, 'reactivate'])->name('organizations.reactivate');
+    Route::post('/entreprises/{organization}/acces-support', [SA\OrganizationController::class, 'grantSupport'])->name('organizations.support.grant');
+    Route::delete('/entreprises/{organization}/acces-support', [SA\OrganizationController::class, 'revokeSupport'])->name('organizations.support.revoke');
+    Route::post('/entreprises/{organization}/abonnement', [SA\SubscriptionController::class, 'assign'])->name('organizations.subscription.assign');
+    Route::post('/entreprises/{organization}/integrations/{connector}', [SA\IntegrationController::class, 'configure'])->where('connector', '[a-z_]+')->name('organizations.integrations.configure');
+
+    Route::get('/utilisateurs', [SA\UserController::class, 'index'])->name('users.index');
+    Route::get('/utilisateurs/{user}', [SA\UserController::class, 'show'])->name('users.show');
+    Route::post('/utilisateurs/{user}/suspendre', [SA\UserController::class, 'suspend'])->name('users.suspend');
+    Route::post('/utilisateurs/{user}/reactiver', [SA\UserController::class, 'reactivate'])->name('users.reactivate');
+    Route::post('/utilisateurs/{user}/sessions', [SA\UserController::class, 'revokeSessions'])->name('users.sessions.revoke');
+    Route::post('/utilisateurs/{user}/reinitialisation', [SA\UserController::class, 'sendPasswordReset'])->middleware('throttle:mail')->name('users.password-reset');
+    Route::post('/utilisateurs/{user}/administrateur', [SA\UserController::class, 'togglePlatformAdmin'])->name('users.platform-admin');
+
+    Route::get('/offres', [SA\PlanController::class, 'index'])->name('plans.index');
+    Route::get('/offres/nouvelle', [SA\PlanController::class, 'create'])->name('plans.create');
+    Route::post('/offres', [SA\PlanController::class, 'store'])->name('plans.store');
+    Route::get('/offres/{plan}', [SA\PlanController::class, 'edit'])->name('plans.edit');
+    Route::put('/offres/{plan}', [SA\PlanController::class, 'update'])->name('plans.update');
+
+    Route::get('/abonnements', [SA\SubscriptionController::class, 'index'])->name('subscriptions.index');
+    Route::post('/abonnements/{subscription}/offre', [SA\SubscriptionController::class, 'changePlan'])->name('subscriptions.change-plan');
+    Route::post('/abonnements/{subscription}/{action}', [SA\SubscriptionController::class, 'action'])
+        ->whereIn('action', ['renouveler', 'suspendre', 'reactiver', 'resilier', 'appliquer-version'])->name('subscriptions.action');
+
+    Route::get('/site/apercu', [SA\SiteController::class, 'preview'])->name('site.preview');
+    Route::post('/site/publier', [SA\SiteController::class, 'publish'])->name('site.publish');
+    Route::delete('/site/brouillon', [SA\SiteController::class, 'discard'])->name('site.discard');
+    Route::post('/site/versions/{revision}/restaurer', [SA\SiteController::class, 'restore'])->whereNumber('revision')->name('site.restore');
+    Route::post('/site/medias', [SA\SiteController::class, 'upload'])->name('site.media.store');
+    Route::delete('/site/medias/{media}', [SA\SiteController::class, 'destroyMedia'])->name('site.media.destroy');
+    Route::put('/site/sections/{section}', [SA\SiteController::class, 'update'])->where('section', '[a-z]+')->name('site.update');
+    Route::get('/site/{page?}', [SA\SiteController::class, 'edit'])->where('page', '[a-z]+')->name('site.edit');
+
+    Route::get('/emails', [SA\MailController::class, 'index'])->name('mail.index');
+    Route::put('/emails/smtp', [SA\MailController::class, 'update'])->name('mail.update');
+    Route::post('/emails/test-connexion', [SA\MailController::class, 'testConnection'])->middleware('throttle:mail')->name('mail.test-connection');
+    Route::post('/emails/test-envoi', [SA\MailController::class, 'testSend'])->middleware('throttle:mail')->name('mail.test-send');
+    Route::post('/emails/echecs/{uuid}/relancer', [SA\MailController::class, 'retry'])->whereUuid('uuid')->name('mail.retry');
+    Route::get('/emails/modeles/{template}', [SA\MailController::class, 'preview'])->where('template', '[a-z_]+')->name('mail.preview');
+
+    Route::get('/integrations', [SA\IntegrationController::class, 'index'])->name('integrations.index');
+    Route::delete('/integrations/{integration}', [SA\IntegrationController::class, 'revoke'])->name('integrations.revoke');
+
+    Route::get('/parametres/{group}', [SA\SettingsController::class, 'edit'])->where('group', '[a-z]+')->name('settings.edit');
+    Route::put('/parametres/{group}', [SA\SettingsController::class, 'update'])->where('group', '[a-z]+')->name('settings.update');
 });
 
 // --- Outils de développement (jamais en production) ---------------------------------

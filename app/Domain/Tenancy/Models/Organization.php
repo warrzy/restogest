@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Billing\Models\Subscription;
 use App\Domain\Identity\Models\Invitation;
 use App\Domain\Identity\Models\Membership;
 use App\Models\User;
@@ -38,6 +39,8 @@ use Illuminate\Support\Carbon;
  * @property string $default_locale
  * @property int|null $created_by
  * @property Carbon|null $archived_at
+ * @property Carbon|null $suspended_at
+ * @property string|null $suspension_reason
  * @property Carbon $created_at
  */
 final class Organization extends Model
@@ -45,19 +48,31 @@ final class Organization extends Model
     /** @use HasFactory<OrganizationFactory> */
     use HasFactory, HasPublicUlid;
 
-    protected $guarded = ['id', 'ulid', 'archived_at', 'created_by', 'logo_path'];
+    protected $guarded = ['id', 'ulid', 'archived_at', 'created_by', 'logo_path', 'suspended_at', 'suspension_reason'];
 
     protected function casts(): array
     {
         return [
             'regulatory' => 'array',
             'archived_at' => 'datetime',
+            'suspended_at' => 'datetime',
         ];
     }
 
     protected static function newFactory(): OrganizationFactory
     {
         return OrganizationFactory::new();
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    /** @return HasMany<Subscription, $this> */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
     }
 
     /** @return HasMany<Establishment, $this> */

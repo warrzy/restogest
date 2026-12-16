@@ -16,6 +16,25 @@ export interface AuthUser {
     initials: string;
     avatar_url: string | null;
     email_verified: boolean;
+    is_platform_admin: boolean;
+}
+
+export interface PlatformNotification {
+    kind: string;
+    level: 'info' | 'warning' | 'danger';
+    title: string;
+    href: string | null;
+}
+
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+    links: { url: string | null; label: string; active: boolean }[];
 }
 
 export interface TenantShared {
@@ -39,6 +58,7 @@ export interface SharedProps {
     flash: { success: string | null; error: string | null };
     auth: { user: AuthUser } | null;
     tenant: TenantShared | null;
+    platform: { notifications: PlatformNotification[]; has_app: boolean } | null;
     invitations: PendingInvitation[];
     errors: Record<string, string>;
     [key: string]: unknown;

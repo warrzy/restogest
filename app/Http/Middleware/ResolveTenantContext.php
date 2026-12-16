@@ -40,6 +40,9 @@ final class ResolveTenantContext
         $membership = $this->resolveMembership($request, $user);
         if ($membership === null) {
             $this->context->clear();
+            if ($this->hasOnlySuspendedOrganizations($user)) {
+                return redirect()->route('account.suspended');
+            }
 
             return redirect()->route('onboarding.show');
         }
@@ -56,7 +59,7 @@ final class ResolveTenantContext
             ->with(['role', 'organization'])
             ->where('user_id', $user->id)
             ->active()
-            ->whereHas('organization', fn ($q) => $q->whereNull('archived_at'))
+            ->whereHas('organization', fn ($q) => $q->whereNull('archived_at')->whereNull('suspended_at'))
             ->orderBy('created_at')
             ->get();
 
@@ -96,6 +99,13 @@ final class ResolveTenantContext
         }
 
         return $establishment;
+    }
+
+    private function hasOnlySuspendedOrganizations(User $user): bool
+    {
+        return Membership::query()->where('user_id', $user->id)->active()
+            ->whereHas('organization', fn ($q) => $q->whereNull('archived_at')->whereNotNull('suspended_at'))
+            ->exists();
     }
 
     /** Oublie le contexte mémorisé (changement d'organisation, déconnexion). */

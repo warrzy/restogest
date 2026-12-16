@@ -13,7 +13,11 @@
 - P1 préparé : `deploy-preprod.yml` + `scripts/deploy-preprod.sh` (flock),
   en attente des secrets et du DNS (KI-010, `docs/DEPLOYMENT.md`).
 - Dépendances : Symfony 7.4.27 (KI-011) via `composer-update.yml`.
-- **Ensuite** : P3 super administration plateforme (spécification puis code).
+- **P3 livré** (super administration, voir `docs/P3_SPEC.md`). Premier
+  administrateur : `php artisan naba:platform-admin`. En démonstration, le
+  compte `plateforme@restogest.test` active sa 2FA à la première connexion.
+- **Ensuite** : P4, en commençant par le catalogue. Spécification à rédiger
+  dans `docs/P4_SPEC.md`.
 
 ## Environnement local de l'agent
 

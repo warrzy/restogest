@@ -16,8 +16,29 @@ Composer, réseau ; couvert par la CI). Pest 82/82, Vitest 11/11, Playwright
 26/26 (desktop, tablette, mobile). Captures : accueil ordinateur et mobile,
 connexion, tableau de bord, 404.
 
-Prochaine action : P1 (workflow de déploiement préprod sérialisé, prêt à
-recevoir les secrets) puis P3 (super administration plateforme).
+## Lot P3 (2026-12-16) — super administration SaaS
+
+Livré selon `docs/P3_SPEC.md` :
+
+- espace `/super-admin` avec 2FA TOTP obligatoire ;
+- tableau de bord fondé sur les données réelles, avec l'état technique déplacé
+  depuis `/app` ;
+- entreprises (suspension, export, accès support temporaire) et utilisateurs
+  (suspension, révocation des sessions, réinitialisation) ;
+- offres versionnées et abonnements (cycle de vie, échéances, quotas) ;
+- CMS du site (brouillon, publication, historique, médias, SEO) ;
+- paramètres de la plateforme, dont la maintenance ;
+- SMTP Hostinger en sandbox, avec journal et modèles HTML ;
+- catalogue d'intégrations ;
+- choix d'espace après connexion ;
+- commande `naba:platform-admin`.
+
+Tests exécutés : Pest 138/138, Vitest 16/16, Playwright 32/32 (dont six
+parcours super admin), Larastan 0 erreur, Pint, ESLint, Prettier, vue-tsc et
+build OK.
+
+Prochaine action : P4, en commençant par le catalogue (spécification puis
+implémentation).
 
 ## Critères de validation de la phase 1
 

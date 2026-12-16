@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Identity\Actions;
 
 use App\Domain\Audit\Actions\RecordAudit;
+use App\Domain\Billing\QuotaGuard;
 use App\Domain\Identity\Models\Invitation;
 use App\Domain\Identity\Models\Membership;
 use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Notifications\InvitationNotification;
+use App\Domain\Tenancy\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -39,6 +41,9 @@ final readonly class InviteCollaborator
         if ($pending !== null && $pending->isPending()) {
             throw ValidationException::withMessages(['email' => 'Une invitation est déjà en attente pour cette adresse. Vous pouvez la renvoyer.']);
         }
+
+        $organization = Organization::query()->findOrFail($organizationId);
+        app(QuotaGuard::class)->ensureCanAdd($organization, 'users', 1, 'email');
 
         $token = Str::random(48);
         $invitation = DB::transaction(function () use ($pending, $inviter, $organizationId, $email, $role, $allEstablishments, $establishmentIds, $token): Invitation {

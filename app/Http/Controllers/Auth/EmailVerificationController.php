@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
+use App\Domain\Platform\SpaceResolver;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
@@ -21,7 +22,7 @@ final class EmailVerificationController extends Controller
         $user = $request->user();
 
         return $user->hasVerifiedEmail()
-            ? redirect()->route('app.dashboard')
+            ? redirect()->to(app(SpaceResolver::class)->home($user))
             : Inertia::render('auth/VerifyEmail', ['status' => $request->session()->get('status')]);
     }
 
@@ -33,7 +34,7 @@ final class EmailVerificationController extends Controller
             event(new Verified($user));
         }
 
-        return redirect()->route('app.dashboard')->with('success', 'Votre adresse e-mail est confirmée.');
+        return redirect()->to(app(SpaceResolver::class)->home($user))->with('success', 'Votre adresse e-mail est confirmée.');
     }
 
     public function send(Request $request): RedirectResponse
@@ -41,7 +42,7 @@ final class EmailVerificationController extends Controller
         /** @var User $user */
         $user = $request->user();
         if ($user->hasVerifiedEmail()) {
-            return redirect()->route('app.dashboard');
+            return redirect()->to(app(SpaceResolver::class)->home($user));
         }
         $user->sendEmailVerificationNotification();
 

@@ -1,0 +1,53 @@
+openapi: 3.1.0
+info:
+  title: NABA RESTO API
+  version: 0.1.0
+  description: >
+    API de NABA RESTO (ECOM TOUCH). Version 0 : seul le point de santé est
+    publié ; les ressources métier seront ajoutées module par module selon
+    les conventions de docs/API.md.
+servers:
+  - url: https://preprod.restogestpro.com
+    description: Préproduction
+paths:
+  /health:
+    get:
+      summary: État de l'application
+      operationId: health
+      responses:
+        '200':
+          description: Application opérationnelle
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+        '503':
+          description: Service dégradé
+components:
+  schemas:
+    Money:
+      type: object
+      required: [amount_minor, currency]
+      properties:
+        amount_minor: { type: integer, format: int64, description: Montant en unités mineures (XOF sans décimales) }
+        currency: { type: string, pattern: '^[A-Z]{3}$', example: XOF }
+    Problem:
+      type: object
+      description: RFC 9457
+      properties:
+        type: { type: string, example: quota-exceeded }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, maxLength: 64 }
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer

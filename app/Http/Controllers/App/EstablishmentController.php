@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\App;
 
 use App\Domain\Audit\Actions\RecordAudit;
+use App\Domain\Billing\QuotaGuard;
 use App\Domain\Identity\AccessRules;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\Membership;
@@ -93,6 +94,7 @@ final class EstablishmentController extends Controller
     {
         Gate::authorize(Permission::EstablishmentCreate->value);
         $validated = $this->validateEstablishment($request, $context);
+        app(QuotaGuard::class)->ensureCanAdd($context->organization(), 'establishments', 1, 'name');
 
         $establishment = new Establishment($validated);
         $establishment->organization_id = $context->organizationId();

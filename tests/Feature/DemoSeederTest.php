@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Domain\Billing\Models\Subscription;
 use App\Domain\Identity\Models\Membership;
 use App\Domain\Tenancy\Models\Organization;
+use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Support\Facades\File;
 
@@ -18,8 +20,12 @@ it('crée les deux organisations de démonstration et un utilisateur multi-organ
 
     $path = storage_path('app/private/demo-credentials-pest.json');
     $accounts = json_decode((string) File::get($path), true);
-    expect($accounts)->toHaveCount(8)
+    expect($accounts)->toHaveCount(9)
         ->and($accounts[0]['password'])->toHaveLength(14);
+    // Administrateur de la plateforme, sans double authentification préconfigurée.
+    $admin = User::query()->where('email', 'plateforme@restogest.test')->firstOrFail();
+    expect($admin->is_platform_admin)->toBeTrue()->and($admin->hasTwoFactorEnabled())->toBeFalse()
+        ->and(Subscription::query()->where('status', 'trialing')->count())->toBe(2);
     File::delete($path);
 });
 

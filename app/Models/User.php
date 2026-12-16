@@ -31,6 +31,12 @@ use Illuminate\Support\Carbon;
  * @property bool $is_platform_admin
  * @property Carbon|null $deactivated_at
  * @property Carbon|null $last_login_at
+ * @property string|null $two_factor_secret
+ * @property list<string>|null $two_factor_recovery_codes
+ * @property Carbon|null $two_factor_confirmed_at
+ * @property Carbon|null $sessions_revoked_at
+ * @property string|null $deactivation_reason
+ * @property string|null $remember_token
  * @property int|null $current_organization_id
  * @property int|null $current_establishment_id
  * @property-read Collection<int, Membership> $memberships
@@ -44,7 +50,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = ['first_name', 'last_name', 'name', 'email', 'phone', 'password'];
 
     /** @var list<string> */
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     protected function casts(): array
     {
@@ -54,6 +60,10 @@ class User extends Authenticatable implements MustVerifyEmail
             'is_platform_admin' => 'boolean',
             'deactivated_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
+            'sessions_revoked_at' => 'datetime',
         ];
     }
 
@@ -72,6 +82,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class);
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    public function isActivePlatformAdmin(): bool
+    {
+        return $this->is_platform_admin && $this->deactivated_at === null;
     }
 
     public function isDeactivated(): bool

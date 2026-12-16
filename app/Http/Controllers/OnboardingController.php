@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Domain\Identity\Models\Membership;
 use App\Domain\Onboarding\Models\OnboardingDraft;
 use App\Domain\Onboarding\OnboardingRules;
+use App\Domain\Platform\Notifications\WelcomeNotification;
 use App\Domain\Tenancy\Actions\CreateOrganization;
 use App\Domain\Tenancy\Enums\EstablishmentType;
 use App\Http\Middleware\ResolveTenantContext;
@@ -142,6 +143,7 @@ final class OnboardingController extends Controller
             );
 
             $draft->forceFill(['completed_at' => now(), 'organization_id' => $organization->id, 'step' => self::LAST_STEP])->save();
+            $user->notify(new WelcomeNotification($organization->name));
 
             return $organization->id;
         });

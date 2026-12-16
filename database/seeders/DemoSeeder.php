@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Domain\Billing\Actions\StartDefaultSubscription;
 use App\Domain\Identity\Enums\RoleKey;
 use App\Domain\Identity\Models\Membership;
 use App\Domain\Identity\Models\Role;
@@ -50,7 +51,7 @@ final class DemoSeeder extends Seeder
             ];
 
             $accounts = [];
-            $add = function (string $key, string $first, string $last, array $roles) use (&$accounts): void {
+            $add = function (string $key, string $first, string $last, array $roles, ?string $label = null) use (&$accounts): void {
                 $password = Str::password(14, symbols: false);
                 $user = User::query()->firstOrNew(['email' => "{$key}@restogest.test"]);
                 $user->fill(['first_name' => $first, 'last_name' => $last, 'phone' => '+22670'.random_int(100000, 999999), 'password' => $password]);
@@ -66,7 +67,7 @@ final class DemoSeeder extends Seeder
                     $membership->syncEstablishments(array_values(array_map(fn (Establishment $e): int => $e->id, $establishments)));
                     $descriptions[] = "{$role->label()} — {$organization->name}".($establishments === [] ? '' : ' ('.implode(', ', array_map(fn ($e) => $e->name, $establishments)).')');
                 }
-                $accounts[] = ['email' => $user->email, 'password' => $password, 'name' => $user->name, 'roles' => $descriptions];
+                $accounts[] = ['email' => $user->email, 'password' => $password, 'name' => $user->name, 'roles' => $label !== null ? [$label] : $descriptions];
             };
 
             $add('proprietaire', 'Aminata', 'Ouédraogo', [[$saveurs, RoleKey::Owner, []]]);
@@ -81,6 +82,15 @@ final class DemoSeeder extends Seeder
                 [$baobab, RoleKey::Waiter, [$zogona]],
             ]);
             unset($centre);
+
+            // Administrateur de la plateforme (double authentification activée à la première connexion).
+            $add('plateforme', 'Awa', 'Kaboré', [], 'Administrateur de la plateforme (super admin)');
+            User::query()->where('email', 'plateforme@restogest.test')->update(['is_platform_admin' => true]);
+
+            // Abonnements d'essai sur l'offre par défaut des paramètres.
+            foreach ([$saveurs, $baobab] as $organization) {
+                app(StartDefaultSubscription::class)->handle($organization);
+            }
 
             return $accounts;
         });

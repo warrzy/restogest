@@ -5,9 +5,12 @@ declare(strict_types=1);
 use App\Domain\Identity\Enums\RoleKey;
 use App\Domain\Identity\Models\Membership;
 use App\Domain\Identity\Models\Role;
+use App\Domain\Platform\TwoFactorAuthentication;
 use App\Domain\Tenancy\Models\Establishment;
 use App\Domain\Tenancy\Models\Organization;
+use App\Http\Middleware\EnsureSessionNotRevoked;
 use App\Models\User;
+use App\Support\Security\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -62,4 +65,31 @@ function member(Organization $organization, ?User $user = null, RoleKey $role = 
     $membership->syncEstablishments(array_map(fn (Establishment $e): int => $e->id, $establishments));
 
     return $membership->load(['user', 'role']);
+}
+
+/**
+ * Administrateur de plateforme avec double authentification activée.
+ * Utiliser asPlatformAdmin() pour une session dont la 2FA est validée.
+ */
+function platformAdmin(array $attributes = []): User
+{
+    $user = User::factory()->create($attributes);
+    $user->forceFill([
+        'is_platform_admin' => true,
+        'two_factor_secret' => Totp::generateSecret(),
+        'two_factor_confirmed_at' => now(),
+        'two_factor_recovery_codes' => [hash('sha256', 'AAAAA-BBBBB')],
+    ])->save();
+
+    return $user;
+}
+
+function asPlatformAdmin(?User $admin = null): TestCase
+{
+    $admin ??= platformAdmin();
+
+    return test()->actingAs($admin)->withSession([
+        TwoFactorAuthentication::SESSION_PASSED => now()->getTimestamp(),
+        EnsureSessionNotRevoked::SESSION_LOGGED_IN_AT => now()->getTimestamp(),
+    ]);
 }

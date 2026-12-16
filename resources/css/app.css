@@ -53,6 +53,22 @@
     --color-brand-night: var(--brand-night);
     --color-brand-gold: var(--brand-gold);
     --color-brand-indigo: var(--brand-indigo);
+    --color-admin: var(--admin);
+    --color-admin-panel: var(--admin-panel);
+    --color-admin-line: var(--admin-line);
+    --color-admin-foreground: var(--admin-foreground);
+    --color-admin-muted: var(--admin-muted);
+    --color-admin-active: var(--admin-active);
+    --color-status-success: var(--status-success);
+    --color-status-success-soft: var(--status-success-soft);
+    --color-status-warning: var(--status-warning);
+    --color-status-warning-soft: var(--status-warning-soft);
+    --color-status-danger: var(--status-danger);
+    --color-status-danger-soft: var(--status-danger-soft);
+    --color-status-info: var(--status-info);
+    --color-status-info-soft: var(--status-info-soft);
+    --color-status-neutral: var(--status-neutral);
+    --color-status-neutral-soft: var(--status-neutral-soft);
 
     /* Navigation latérale */
     --color-sidebar: var(--sidebar);
@@ -80,6 +96,26 @@
     --brand-night: #0b3b2e; /* émeraude nuit — fonds forts (texte blanc 12,5:1) */
     --brand-gold: #e3a72f; /* mil doré — décor uniquement, jamais pour du texte */
     --brand-indigo: #22304f; /* indigo bogolan — décor et texte sur clair */
+
+    /* Super administration : identité distincte (indigo nuit + or) */
+    --admin: #141b2d;
+    --admin-panel: #1c2438;
+    --admin-line: #2a3450;
+    --admin-foreground: #e7eaf3; /* 14,3:1 sur admin */
+    --admin-muted: #a3acc4; /* 7,6:1 sur admin */
+    --admin-active: #2b3a63; /* texte blanc 11,1:1 */
+
+    /* Badges de statut (texte foncé sur fond clair, ≥ 6,3:1) */
+    --status-success: #065f46;
+    --status-success-soft: #d1fae5;
+    --status-warning: #92400e;
+    --status-warning-soft: #fef3c7;
+    --status-danger: #991b1b;
+    --status-danger-soft: #fee2e2;
+    --status-info: #1e3a8a;
+    --status-info-soft: #dbeafe;
+    --status-neutral: #374151;
+    --status-neutral-soft: #f3f4f6;
 
     --background: #f5f6f7; /* gris très clair */
     --foreground: #111827;

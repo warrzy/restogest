@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\EnsurePlatformAdmin;
+use App\Http\Middleware\EnsureSessionNotRevoked;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\PlatformMaintenance;
 use App\Http\Middleware\ResolveTenantContext;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -22,11 +25,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            EnsureSessionNotRevoked::class,
             EnsureUserIsActive::class,
+            PlatformMaintenance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
-        $middleware->alias(['tenant' => ResolveTenantContext::class]);
+        $middleware->alias(['tenant' => ResolveTenantContext::class, 'platform' => EnsurePlatformAdmin::class]);
         // Le contexte tenant est résolu avant les liaisons de modèles de route.
         $middleware->prependToPriorityList(SubstituteBindings::class, ResolveTenantContext::class);
         $middleware->redirectGuestsTo(fn (Request $request): string => route('login'));

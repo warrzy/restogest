@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
-import { LogOut, UserRound } from '@lucide/vue';
+import { LogOut, ShieldCheck, UserRound } from '@lucide/vue';
 import {
     DropdownMenuContent,
     DropdownMenuItem,
@@ -44,6 +44,14 @@ const user = computed(() => page.props.auth?.user);
                     @select="router.visit('/app/profil')"
                 >
                     <UserRound class="size-4" aria-hidden="true" /> Mon profil
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                    v-if="user.is_platform_admin"
+                    class="flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-2 text-sm outline-none data-highlighted:bg-muted"
+                    data-testid="menu-platform"
+                    @select="router.visit('/super-admin')"
+                >
+                    <ShieldCheck class="size-4" aria-hidden="true" /> Administration NABA RESTO
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     class="flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-destructive outline-none data-highlighted:bg-muted"

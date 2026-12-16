@@ -1,5 +1,6 @@
 import type { APIRequestContext, ConsoleMessage, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -128,4 +129,46 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+}
+
+/** Code TOTP (RFC 6238, SHA-1, 6 chiffres) calculé à partir d'un secret base32. */
+export function totp(secret: string, time = Date.now()): string {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const bits = secret
+        .replace(/\s+/g, '')
+        .toUpperCase()
+        .split('')
+        .map((c) => alphabet.indexOf(c).toString(2).padStart(5, '0'))
+        .join('');
+    const bytes = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
+    const counter = Buffer.alloc(8);
+    counter.writeBigUInt64BE(BigInt(Math.floor(time / 1000 / 30)));
+    const hash = createHmac('sha1', bytes).update(counter).digest();
+    const offset = (hash[19] ?? 0) & 0x0f;
+    const value = (hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
+    return String(value).padStart(6, '0');
+}
+
+/** Connexion d'un administrateur de plateforme avec activation de la 2FA si nécessaire. Renvoie le secret. */
+export async function loginPlatformAdmin(page: Page, secret?: string): Promise<string> {
+    const account = demoAccount('plateforme');
+    await page.goto('/connexion');
+    await page.locator('#email').fill(account.email);
+    await page.locator('#password').fill(account.password);
+    await page.getByTestId('login-submit').click();
+    if (!secret) {
+        await expect(page).toHaveURL(/\/super-admin\/securite\/2fa$/);
+        secret = (await page.getByTestId('totp-secret').innerText()).replace(/\s+/g, '');
+        await expect(page.getByTestId('totp-qr')).toBeVisible();
+        await page.locator('#code').fill(totp(secret));
+        await page.getByTestId('totp-confirm').click();
+        await expect(page.getByTestId('recovery-codes').locator('li')).toHaveCount(8);
+        await page.getByRole('link', { name: "J'ai conservé mes codes" }).click();
+    } else {
+        await expect(page).toHaveURL(/\/super-admin\/2fa$/);
+        await page.locator('#code').fill(totp(secret));
+        await page.getByTestId('totp-verify').click();
+    }
+    await expect(page).toHaveURL(/\/super-admin$/);
+    return secret;
 }

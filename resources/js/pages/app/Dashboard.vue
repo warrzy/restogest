@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { Building2, CircleCheck, CircleX, Database, MailPlus, Server, Store, Users } from '@lucide/vue';
+import { Building2, MailPlus, Store, Users } from '@lucide/vue';
 import { computed } from 'vue';
 
 import EmptyState from '@/components/app/EmptyState.vue';
@@ -8,12 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
-
-export interface ServiceCheck {
-    key: string;
-    label: string;
-    healthy: boolean;
-}
 
 const props = defineProps<{
     counts: {
@@ -23,13 +17,20 @@ const props = defineProps<{
         pendingInvitations: number | null;
     };
     establishment: { ulid: string; name: string; type: string; city: string; services: string[] } | null;
-    system: { healthy: boolean; checks: ServiceCheck[] };
+    plan: {
+        name: string | null;
+        status: string | null;
+        status_label: string | null;
+        trial_ends_at: string | null;
+        period_end: string | null;
+        quotas: { key: string; label: string; limit: number | null; usage: number; over: boolean }[];
+    };
 }>();
 
 const page = usePage();
 const tenant = computed(() => page.props.tenant);
 const can = (permission: string) => tenant.value?.permissions.includes(permission) ?? false;
-const icons: Record<string, typeof Database> = { database: Database, redis: Server };
+const formatDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR');
 </script>
 
 <template>
@@ -122,30 +123,51 @@ const icons: Record<string, typeof Database> = { database: Database, redis: Serv
                     </CardContent>
                 </Card>
 
-                <Card data-testid="system-status">
+                <Card data-testid="plan-status">
                     <CardHeader>
-                        <CardTitle>État du système</CardTitle>
-                        <CardDescription>Services techniques de l'application.</CardDescription>
+                        <CardTitle>Votre offre</CardTitle>
+                        <CardDescription v-if="props.plan.name">
+                            {{ props.plan.name }} · {{ props.plan.status_label }}
+                            <template v-if="props.plan.status === 'trialing' && props.plan.trial_ends_at">
+                                jusqu'au {{ formatDate(props.plan.trial_ends_at) }}</template
+                            >
+                        </CardDescription>
+                        <CardDescription v-else>Aucun abonnement enregistré pour le moment.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <ul class="flex flex-col gap-3">
                             <li
-                                v-for="check in props.system.checks"
-                                :key="check.key"
-                                class="flex items-center gap-3"
-                                :data-testid="`service-${check.key}`"
-                                :data-healthy="check.healthy"
+                                v-for="quota in props.plan.quotas.filter(
+                                    (q) => q.key === 'establishments' || q.key === 'users',
+                                )"
+                                :key="quota.key"
+                                :data-testid="`quota-${quota.key}`"
                             >
-                                <component
-                                    :is="icons[check.key] ?? Server"
-                                    class="size-5 text-muted-foreground"
-                                    aria-hidden="true"
-                                />
-                                <span class="flex-1 text-sm font-medium">{{ check.label }}</span>
-                                <Badge v-if="check.healthy" class="bg-success text-white"
-                                    ><CircleCheck aria-hidden="true" /> Opérationnel</Badge
+                                <div class="flex items-baseline justify-between text-sm">
+                                    <span class="font-medium first-letter:uppercase">{{ quota.label }}</span>
+                                    <span
+                                        class="tabular-nums"
+                                        :class="quota.over ? 'font-semibold text-destructive' : ''"
+                                    >
+                                        {{ quota.usage }} / {{ quota.limit ?? 'illimité' }}
+                                    </span>
+                                </div>
+                                <div
+                                    v-if="quota.limit !== null"
+                                    class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"
                                 >
-                                <Badge v-else variant="destructive"><CircleX aria-hidden="true" /> Indisponible</Badge>
+                                    <div
+                                        class="h-full rounded-full"
+                                        :class="quota.over ? 'bg-destructive' : 'bg-brand'"
+                                        :style="{
+                                            width: `${Math.min(100, quota.limit === 0 ? 100 : (quota.usage / quota.limit) * 100)}%`,
+                                        }"
+                                    />
+                                </div>
+                                <p v-if="quota.over" class="mt-1 text-xs text-destructive">
+                                    Au-delà de votre offre : rien n'est supprimé, mais les nouvelles créations sont
+                                    bloquées.
+                                </p>
                             </li>
                         </ul>
                     </CardContent>

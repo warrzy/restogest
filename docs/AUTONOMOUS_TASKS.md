@@ -47,7 +47,8 @@ Statuts : `disponible` (l'automatisation peut la prendre), `réservée`
 | --- | --- | --- | --- | --- |
 | T-001 | P0 | Surveiller la CI de `main` et corriger les échecs (branche dédiée + pull request) | disponible | Lecture des journaux possible via `scripts/ci-status.sh` |
 | T-002 | P1 | Préproduction sur le VPS 147.79.118.212 (`preprod.restogestpro.com`) | bloquée | Aucun accès autorisé au VPS ; domaine non résolu au 2026-12-16 ; scripts prêts (`scripts/install-dev.sh`, `docs/VPS_SETUP.md`) mais conçus pour un environnement de développement, pas pour la préproduction |
-| T-003 | P2 | Refonte graphique et landing page | bloquée | Hors feuille de route actuelle : validation utilisateur requise |
-| T-004 | P3 | Super administration et CMS | bloquée | Hors feuille de route actuelle (KI-008) : validation utilisateur requise |
+| T-003 | P2 | Refonte graphique et landing page | disponible | Validée par l'utilisateur le 2026-12-16 (feuille de route P0-P9) ; à réaliser après T-007 |
+| T-007 | P2 | Renommer le produit en NABA RESTO (interface, titres, e-mails, documentation, `APP_NAME`) sans changer le dépôt ni les identifiants techniques | disponible | Décision utilisateur du 2026-12-16 ; branche dédiée + pull request |
+| T-004 | P3 | Super administration et CMS | disponible | Validée le 2026-12-16 ; spécification à rédiger avant développement (KI-008) |
 | T-005 | P4 | Catalogue, SMTP (Hostinger) et paramètres | bloquée | Phase 2 non commencée ; décisions métier attendues (docs/PHASE1_SPEC.md) ; identifiants SMTP non fournis |
 | T-006 | P5-P9 | Caisse/KORI, tables, cuisine, stocks, réservations, menu QR, PWA, intégrations | bloquée | Phases ultérieures ; spécifications KORI CAISSE, NABA TRANS, WAGESSE non fournies |

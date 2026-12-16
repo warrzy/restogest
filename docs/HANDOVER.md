@@ -18,9 +18,10 @@ automatisation de supervision).
   conservée), aucune pull request ouverte.
 - Aucune préproduction déployée ; le VPS n'est pas accessible depuis les
   environnements de l'agent (voir T-002).
-- Nom du produit : « RestoGest » dans le code et la documentation. La mission
-  de supervision emploie « NABA RESTO » : à confirmer par l'utilisateur avant
-  tout renommage.
+- Nom du produit : **NABA RESTO** (décision du 2026-12-16) ; le code dit encore
+  « RestoGest » jusqu'à la tâche T-007. Le dépôt reste `warrzy/restogest`.
+- Feuille de route P0-P9 adoptée (docs/ROADMAP.md).
+- Supervision planifiée toutes les 6 heures (tâche planifiée « Supervision NABA RESTO »).
 
 ## Contrôle d'une exécution de supervision
 

@@ -1,0 +1,79 @@
+name: Déploiement préproduction
+
+# Déploie main sur preprod.restogestpro.com après une CI verte, ou à la demande.
+# Sérialisé : un seul déploiement à la fois (groupe de concurrence + verrou
+# flock côté VPS). Ne s'exécute pas tant que les secrets ne sont pas configurés.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit à déployer (défaut : dernier commit de main)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-preprod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    environment:
+      name: preprod
+      url: https://preprod.restogestpro.com
+    timeout-minutes: 20
+    env:
+      SSH_HOST: ${{ secrets.PREPROD_SSH_HOST }}
+      SSH_USER: ${{ secrets.PREPROD_SSH_USER }}
+      TARGET: ${{ github.event.inputs.ref || github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Vérifier la configuration
+        id: config
+        env:
+          HAS_KEY: ${{ secrets.PREPROD_SSH_KEY != '' }}
+          HAS_HOSTS: ${{ secrets.PREPROD_SSH_KNOWN_HOSTS != '' }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ "$HAS_KEY" != true ] || [ "$HAS_HOSTS" != true ]; then
+            echo "::notice::Secrets PREPROD_SSH_* absents : déploiement ignoré (voir docs/DEPLOYMENT.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Préparer SSH
+        if: steps.config.outputs.ready == 'true'
+        env:
+          SSH_KEY: ${{ secrets.PREPROD_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.PREPROD_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+
+      - name: Déployer
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          case "$TARGET" in *[!0-9a-f]*|'') echo "Commit invalide : $TARGET"; exit 1;; esac
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" "sudo /srv/restogest/app/scripts/deploy-preprod.sh $TARGET"
+
+      - name: Contrôle public
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS https://preprod.restogestpro.com/health; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::https://preprod.restogestpro.com/health ne répond pas."
+          exit 1
+
+      - name: Nettoyer
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

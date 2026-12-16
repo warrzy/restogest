@@ -1,0 +1,61 @@
+# Mise à jour ciblée de composer.lock, déclenchée à la demande.
+# Packagist n'étant pas joignable depuis l'environnement de l'agent, la
+# résolution se fait ici ; le résultat est poussé sur une branche dédiée
+# automation/composer-update-<exécution>, vérifiée localement avant intégration
+# à main en avance rapide. N'écrit jamais sur main.
+name: Mise à jour composer.lock
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Paquets à mettre à jour (ex. symfony/*)"
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: composer-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # pousser la branche automation/composer-update-*
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_pgsql, pgsql, redis, intl, bcmath, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Mettre à jour
+        env:
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          case "$PACKAGES" in *[!a-z0-9/*_.\ -]*) echo "::error::Liste de paquets invalide."; exit 1;; esac
+          # shellcheck disable=SC2086
+          composer update $PACKAGES --with-all-dependencies --no-interaction --no-install --no-scripts --no-progress
+          composer validate --strict --no-check-publish
+          composer install --no-interaction --prefer-dist --no-progress
+          composer audit --no-interaction
+          php artisan --version
+
+      - name: Pousser la branche
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          BRANCH: automation/composer-update-${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add composer.lock
+          test "$(git diff --cached --name-only)" = "composer.lock"
+          git commit -m "chore(deps): mise à jour de $PACKAGES [skip ci]"
+          git push origin "$BRANCH"

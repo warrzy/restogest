@@ -383,11 +383,10 @@ const info = computed(
                                 {{ subscription.plan_name }}
                             </h2>
                             <p class="mt-1 text-sm">
-                                {{ subscription.cycle_label }} ·
                                 {{
                                     subscription.cycle === 'free'
                                         ? 'Gratuit'
-                                        : formatMoney(subscription.price_minor, subscription.currency)
+                                        : `${subscription.cycle_label} · ${formatMoney(subscription.price_minor, subscription.currency)}`
                                 }}
                             </p>
                         </div>

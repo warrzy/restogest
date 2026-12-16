@@ -174,7 +174,7 @@ function isActive(item: { href: string; exact?: boolean; match?: string }): bool
             </SheetContent>
         </Sheet>
 
-        <div class="flex min-h-dvh flex-col lg:pl-64">
+        <div class="flex min-h-dvh min-w-0 flex-col lg:pl-64">
             <header
                 class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6"
             >
@@ -187,7 +187,7 @@ function isActive(item: { href: string; exact?: boolean; match?: string }): bool
                 >
                     <Menu class="size-5" aria-hidden="true" />
                 </button>
-                <AdminSearch />
+                <div class="min-w-0 flex-1"><AdminSearch /></div>
                 <div class="ml-auto flex items-center gap-1">
                     <NotificationCenter :items="platform?.notifications ?? []" />
                     <span

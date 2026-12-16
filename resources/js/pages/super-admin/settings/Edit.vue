@@ -55,7 +55,7 @@ const toggle = (list: string[], value: string) =>
 <template>
     <SuperAdminLayout title="Paramètres de la plateforme" :subtitle="title">
         <div class="grid gap-4 lg:grid-cols-[15rem_1fr]">
-            <nav aria-label="Groupes de paramètres">
+            <nav aria-label="Groupes de paramètres" class="min-w-0">
                 <ul class="flex gap-1 overflow-x-auto pb-1 lg:flex-col">
                     <li v-for="g in groups" :key="g.key">
                         <Link

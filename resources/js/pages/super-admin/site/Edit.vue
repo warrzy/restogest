@@ -142,7 +142,7 @@ const seoDescription = computed(() => String(form('seo').description ?? ''));
         </p>
 
         <div class="grid gap-4 lg:grid-cols-[14rem_1fr]">
-            <nav aria-label="Sections du site" class="lg:sticky lg:top-20 lg:self-start">
+            <nav aria-label="Sections du site" class="min-w-0 lg:sticky lg:top-20 lg:self-start">
                 <ul class="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
                     <li v-for="p in pages" :key="p.key">
                         <Link

@@ -87,11 +87,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', shortcut));
         <DialogTrigger as-child>
             <button
                 type="button"
-                class="flex h-10 w-full max-w-md items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm text-muted-foreground hover:border-admin/40"
+                class="flex h-10 w-full max-w-md min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm text-muted-foreground hover:border-admin/40"
                 data-testid="admin-search-trigger"
             >
                 <Search class="size-4" aria-hidden="true" />
-                <span class="flex-1 truncate text-left">Rechercher une entreprise, un utilisateur…</span>
+                <span class="min-w-0 flex-1 truncate text-left"
+                    >Rechercher<span class="hidden sm:inline"> une entreprise, un utilisateur…</span></span
+                >
                 <kbd class="hidden rounded border border-border px-1.5 text-[11px] sm:inline">Ctrl K</kbd>
             </button>
         </DialogTrigger>

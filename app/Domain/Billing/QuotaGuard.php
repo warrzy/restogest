@@ -6,6 +6,7 @@ namespace App\Domain\Billing;
 
 use App\Domain\Billing\Models\Plan;
 use App\Domain\Billing\Models\Subscription;
+use App\Domain\Catalog\Models\Product;
 use App\Domain\Identity\Models\Invitation;
 use App\Domain\Identity\Models\Membership;
 use App\Domain\Platform\Settings\PlatformSettings;
@@ -51,7 +52,8 @@ final class QuotaGuard
             'establishments' => Establishment::query()->where('organization_id', $organization->id)->count(),
             'users' => Membership::query()->where('organization_id', $organization->id)->active()->count()
                 + Invitation::query()->where('organization_id', $organization->id)->pending()->count(),
-            default => 0, // caisses et produits : modules à venir (P4, P5)
+            'products' => Product::query()->where('organization_id', $organization->id)->count(),
+            default => 0, // caisses : module à venir (P5)
         };
     }
 

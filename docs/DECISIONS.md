@@ -196,3 +196,16 @@ par compte reste active partout et est testée par Pest.
 - Les contrôleurs du super admin valident leurs formulaires en ligne
   (`$request->validate`) pour rester concis. Les règles métier restent dans
   les services de domaine.
+
+## ADR-030 — Catalogue multi-tenant et fiscalité sans règle implicite (2026-12-16)
+
+- Toutes les tables du catalogue portent `organization_id`. Des clés
+  étrangères composites `(organization_id, id)` rendent impossible, en base,
+  une référence vers une catégorie, une taxe ou un groupe d'une autre
+  organisation. Les liaisons de route sont restreintes au contexte, et un
+  identifiant étranger renvoie 404.
+- Les taux de taxe sont des entiers en points de base, saisis par le
+  restaurateur. Aucun taux national n'est prérempli. Le calcul de taxe et
+  l'arrondi seront centralisés avec le module Ventes (P5).
+- L'import CSV est atomique : la moindre erreur annule tout, avec un rapport
+  par ligne. Le quota de produits est vérifié avant écriture.

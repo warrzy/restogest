@@ -16,8 +16,9 @@
 - **P3 livré** (super administration, voir `docs/P3_SPEC.md`). Premier
   administrateur : `php artisan naba:platform-admin`. En démonstration, le
   compte `plateforme@restogest.test` active sa 2FA à la première connexion.
-- **Ensuite** : P4, en commençant par le catalogue. Spécification à rédiger
-  dans `docs/P4_SPEC.md`.
+- **P4-1 livré** (catalogue : `/app/catalogue`, voir `docs/P4_SPEC.md`).
+- **Ensuite** : P4-2 (formules, prix par établissement, photos), puis la
+  préparation de P5.
 
 ## Environnement local de l'agent
 

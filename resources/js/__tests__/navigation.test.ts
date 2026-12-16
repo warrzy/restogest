@@ -12,7 +12,19 @@ describe('configuration de la navigation', () => {
 
     it("n'active que les modules livrés", () => {
         const available = items.filter((item) => item.status === 'available').map((item) => item.key);
-        expect(available).toEqual(['dashboard', 'organization', 'establishments', 'members', 'roles', 'settings']);
+        expect(available).toEqual([
+            'dashboard',
+            'catalog',
+            'organization',
+            'establishments',
+            'members',
+            'roles',
+            'settings',
+        ]);
+    });
+
+    it('protège le catalogue par la permission de consultation', () => {
+        expect(items.find((item) => item.key === 'catalog')?.permission).toBe('catalog.view');
     });
 
     it('rattache chaque entrée à un domaine documenté', () => {

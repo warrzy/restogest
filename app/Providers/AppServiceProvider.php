@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Catalog\Models\Category;
+use App\Domain\Catalog\Models\OptionGroup;
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\TaxRate;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\Invitation;
 use App\Domain\Identity\Models\Membership;
@@ -94,6 +98,13 @@ class AppServiceProvider extends ServiceProvider
                 ->where('ulid', $value)
                 ->firstOrFail();
         });
+
+        foreach (['product' => Product::class, 'category' => Category::class, 'taxRate' => TaxRate::class, 'optionGroup' => OptionGroup::class] as $param => $model) {
+            Route::bind($param, fn (string $value) => $model::query()
+                ->where('organization_id', $this->app->make(TenantContext::class)->organizationId())
+                ->where('ulid', $value)
+                ->firstOrFail());
+        }
 
         Route::bind('invitation', function (string $value) {
             return Invitation::query()

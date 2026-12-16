@@ -26,7 +26,9 @@ enum Permission: string
     case RoleView = 'role.view';
     case RoleAssign = 'role.assign';
     case AuditView = 'audit.view';
+    case CatalogView = 'catalog.view';
     case CatalogManage = 'catalog.manage';
+    case TaxManage = 'tax.manage';
     case OrderCreate = 'order.create';
     case OrderCancel = 'order.cancel';
     case PaymentCreate = 'payment.create';
@@ -61,7 +63,9 @@ enum Permission: string
             self::RoleView => 'Consulter les rôles et permissions',
             self::RoleAssign => 'Attribuer des rôles',
             self::AuditView => "Consulter le journal d'audit",
+            self::CatalogView => 'Consulter le catalogue',
             self::CatalogManage => 'Gérer le catalogue',
+            self::TaxManage => 'Gérer les taux de taxe',
             self::OrderCreate => 'Créer des commandes',
             self::OrderCancel => 'Annuler des commandes',
             self::PaymentCreate => 'Encaisser',
@@ -85,6 +89,7 @@ enum Permission: string
             'role' => 'Rôles',
             'audit' => 'Audit',
             'catalog' => 'Catalogue',
+            'tax' => 'Fiscalité',
             'order' => 'Commandes',
             'payment' => 'Paiements',
             'cash' => 'Caisse',

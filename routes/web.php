@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\App\CatalogController;
+use App\Http\Controllers\App\CatalogSettingsController;
 use App\Http\Controllers\App\ContextController;
 use App\Http\Controllers\App\EstablishmentController;
 use App\Http\Controllers\App\MemberController;
@@ -109,6 +111,25 @@ Route::middleware(['auth', 'tenant'])->prefix('app')->name('app.')->group(functi
     Route::post('/collaborateurs/invitations/{invitation}/annuler', [MemberController::class, 'revokeInvitation'])->name('invitations.revoke');
 
     Route::get('/roles', [MemberController::class, 'roles'])->name('roles.index');
+
+    Route::get('/catalogue', [CatalogController::class, 'index'])->name('catalog.index');
+    Route::get('/catalogue/produits/nouveau', [CatalogController::class, 'create'])->name('catalog.products.create');
+    Route::post('/catalogue/produits', [CatalogController::class, 'store'])->name('catalog.products.store');
+    Route::get('/catalogue/produits/{product}', [CatalogController::class, 'edit'])->name('catalog.products.edit');
+    Route::put('/catalogue/produits/{product}', [CatalogController::class, 'update'])->name('catalog.products.update');
+    Route::delete('/catalogue/produits/{product}', [CatalogController::class, 'destroy'])->name('catalog.products.destroy');
+    Route::get('/catalogue/export', [CatalogController::class, 'export'])->name('catalog.export');
+    Route::post('/catalogue/import', [CatalogController::class, 'import'])->name('catalog.import');
+    Route::get('/catalogue/reglages', [CatalogSettingsController::class, 'index'])->name('catalog.settings');
+    Route::post('/catalogue/categories', [CatalogSettingsController::class, 'storeCategory'])->name('catalog.categories.store');
+    Route::put('/catalogue/categories/{category}', [CatalogSettingsController::class, 'updateCategory'])->name('catalog.categories.update');
+    Route::delete('/catalogue/categories/{category}', [CatalogSettingsController::class, 'destroyCategory'])->name('catalog.categories.destroy');
+    Route::post('/catalogue/taxes', [CatalogSettingsController::class, 'storeTax'])->name('catalog.taxes.store');
+    Route::put('/catalogue/taxes/{taxRate}', [CatalogSettingsController::class, 'updateTax'])->name('catalog.taxes.update');
+    Route::delete('/catalogue/taxes/{taxRate}', [CatalogSettingsController::class, 'destroyTax'])->name('catalog.taxes.destroy');
+    Route::post('/catalogue/supplements', [CatalogSettingsController::class, 'storeGroup'])->name('catalog.groups.store');
+    Route::put('/catalogue/supplements/{optionGroup}', [CatalogSettingsController::class, 'updateGroup'])->name('catalog.groups.update');
+    Route::delete('/catalogue/supplements/{optionGroup}', [CatalogSettingsController::class, 'destroyGroup'])->name('catalog.groups.destroy');
 });
 
 // --- Super administration de la plateforme -----------------------------------------

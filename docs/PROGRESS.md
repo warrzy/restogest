@@ -37,8 +37,23 @@ Tests exécutés : Pest 138/138, Vitest 16/16, Playwright 32/32 (dont six
 parcours super admin), Larastan 0 erreur, Pint, ESLint, Prettier, vue-tsc et
 build OK.
 
-Prochaine action : P4, en commençant par le catalogue (spécification puis
-implémentation).
+## Lot P4-1 (2026-12-16) — catalogue
+
+Livré selon `docs/P4_SPEC.md` :
+
+- taux de taxe définis par l'organisation (points de base, aucun taux
+  prérempli) ;
+- catégories, produits, variantes et groupes de suppléments ;
+- import et export CSV (tout ou rien, par SKU) ;
+- quota de produits appliqué ;
+- permissions `catalog.view` et `tax.manage` ;
+- clés étrangères composites interdisant les références entre organisations.
+
+Tests : 6 tests Pest (isolation, permissions, quotas, import) et le parcours
+Playwright P4-01.
+
+Prochaine action : P4-2 (formules, prix par établissement, photos), puis la
+préparation de P5 (caisse tactile, équipements, KORI CAISSE).
 
 ## Critères de validation de la phase 1
 

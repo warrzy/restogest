@@ -107,7 +107,8 @@ export const navigation: NavSection[] = [
                 href: '/app/catalogue',
                 icon: UtensilsCrossed,
                 domain: 'Catalog',
-                status: 'planned',
+                status: 'available',
+                permission: 'catalog.view',
             },
             {
                 key: 'inventory',
